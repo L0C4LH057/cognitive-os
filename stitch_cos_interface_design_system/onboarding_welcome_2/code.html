@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>COS - Welcome</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary-container": "#0060a8",
+                        "tertiary-fixed": "#ff8eae",
+                        "on-background": "#e7e4f0",
+                        "primary-fixed": "#9c94fd",
+                        "surface-container-low": "#13121c",
+                        "secondary": "#5aa7fc",
+                        "secondary-fixed": "#b5d4ff",
+                        "inverse-on-surface": "#55545e",
+                        "on-tertiary-container": "#4c0021",
+                        "tertiary": "#ff89ac",
+                        "inverse-primary": "#5a51b5",
+                        "tertiary-dim": "#f9709b",
+                        "tertiary-fixed-dim": "#ff75a1",
+                        "tertiary-container": "#fc729e",
+                        "secondary-fixed-dim": "#9cc7ff",
+                        "on-primary-fixed": "#000000",
+                        "on-error-container": "#ffb2b9",
+                        "surface-dim": "#0d0d16",
+                        "on-surface-variant": "#acaab5",
+                        "on-tertiary-fixed-variant": "#760137",
+                        "on-secondary-fixed": "#003561",
+                        "surface-container-high": "#1f1f2a",
+                        "surface-tint": "#aba3ff",
+                        "on-secondary-container": "#f6f7ff",
+                        "surface-variant": "#252531",
+                        "surface-container-lowest": "#000000",
+                        "surface-container-highest": "#252531",
+                        "primary-dim": "#9991fa",
+                        "outline": "#76747f",
+                        "surface-container": "#191923",
+                        "background": "#0d0d16",
+                        "surface-bright": "#2b2b38",
+                        "on-secondary": "#002648",
+                        "on-primary-fixed-variant": "#25167f",
+                        "surface": "#0d0d16",
+                        "on-tertiary": "#62002d",
+                        "error": "#ff6e84",
+                        "on-tertiary-fixed": "#380017",
+                        "error-dim": "#d73357",
+                        "on-primary": "#281a82",
+                        "inverse-surface": "#fcf8ff",
+                        "on-primary-container": "#1b0477",
+                        "outline-variant": "#484751",
+                        "primary-container": "#9c94fd",
+                        "on-surface": "#e7e4f0",
+                        "error-container": "#a70138",
+                        "secondary-dim": "#54a1f6",
+                        "primary-fixed-dim": "#8f87ee",
+                        "on-error": "#490013",
+                        "primary": "#aba3ff",
+                        "on-secondary-fixed-variant": "#005291"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "fontFamily": {
+                        "headline": ["Plus Jakarta Sans", "sans-serif"],
+                        "body": ["Inter", "sans-serif"],
+                        "label": ["Inter", "sans-serif"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: #080810;
+            background-image: radial-gradient(circle at center, #12121f 0%, #080810 70%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        /* Fluid Background Glows */
+        .liquid-bg-container {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            overflow: hidden;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .liquid-blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.5;
+            animation: float 20s infinite ease-in-out alternate;
+        }
+
+        .blob-1 {
+            width: 60vw; height: 60vw;
+            background: rgba(171, 163, 255, 0.15);
+            top: -20vh; left: -10vw;
+        }
+
+        .blob-2 {
+            width: 50vw; height: 50vw;
+            background: rgba(90, 167, 252, 0.1);
+            bottom: -20vh; right: -10vw;
+            animation-delay: -5s;
+        }
+
+        .blob-3 {
+            width: 40vw; height: 40vw;
+            background: rgba(255, 137, 172, 0.1);
+            top: 30vh; left: 30vw;
+            animation-delay: -10s;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(5vw, 5vh) scale(1.1); }
+            100% { transform: translate(-5vw, -5vh) scale(0.9); }
+        }
+
+        /* Glassmorphism Utilities */
+        .glass-panel {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.01) 100%);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3), 
+                        inset 0 0 0 1px rgba(255, 255, 255, 0.05),
+                        inset 0 0 20px rgba(255, 255, 255, 0.02);
+            position: relative;
+        }
+
+        .glass-panel::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 1px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.4), rgba(255,255,255,0.05), rgba(255,255,255,0.2));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        .glass-button {
+            background: linear-gradient(135deg, rgba(171, 163, 255, 0.2) 0%, rgba(171, 163, 255, 0.05) 100%);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(171, 163, 255, 0.3);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2), 
+                        inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+        .glass-button:hover {
+            background: linear-gradient(135deg, rgba(171, 163, 255, 0.3) 0%, rgba(171, 163, 255, 0.1) 100%);
+            border: 1px solid rgba(171, 163, 255, 0.5);
+            box-shadow: 0 8px 32px 0 rgba(171, 163, 255, 0.3), 
+                        inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+        }
+
+        .glow-sphere-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80vmin;
+            height: 80vmin;
+            z-index: 1;
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .glow-sphere {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: radial-gradient(circle at center, rgba(171, 163, 255, 0.15) 0%, transparent 60%);
+            box-shadow: 0 0 100px 20px rgba(171, 163, 255, 0.05);
+            position: relative;
+        }
+        
+        .content-layer {
+            position: relative;
+            z-index: 10;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4rem 2rem;
+            text-align: center;
+        }
+    </style>
+</head>
+<body class="text-on-surface font-body antialiased">
+<!-- Fluid Liquid Background Glows -->
+<div class="liquid-bg-container">
+<div class="liquid-blob blob-1"></div>
+<div class="liquid-blob blob-2"></div>
+<div class="liquid-blob blob-3"></div>
+</div>
+<!-- Background 3D Sphere Representation -->
+<div class="glow-sphere-container">
+<div class="glow-sphere">
+<img alt="Abstract representation of a digital brain, glowing dots forming a sphere in deep space, high contrast, blue and purple hues" class="w-full h-full object-cover rounded-full opacity-30 mix-blend-screen" data-alt="Abstract representation of a digital brain, glowing dots forming a sphere in deep space, high contrast, blue and purple hues" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCAvftV8B1w-wiUN6pbqeiT5RHDvrmqc2tyJnvB8VkAeSfAjLyEPDP3nC2ksfi7c1tz9bBZLNovngZo7cEKNgaZgBnyjqDoyyCrB5SgN7peDjp4OkOrVUfgMVVSZD8IkDlLcsDMiSdZBLBLSGBooJjUNgZXEX_BQokjhzjsKtCb1AeXc-2o-75QQ5QU1AYRMaPFN5lMkijTICBsOQYRhVo0Jr3RYASOZE90YxZNREv2GmUH6rMWkirNXngRJuOEdQ1IgvF0HCcgTXR7" style="mask-image: radial-gradient(circle at center, black 30%, transparent 70%); -webkit-mask-image: radial-gradient(circle at center, black 30%, transparent 70%);"/>
+</div>
+</div>
+<div class="content-layer max-w-4xl mx-auto w-full h-screen">
+<!-- Top branding (optional for welcome screen, but adds context) -->
+<div class="w-full flex justify-center pt-8">
+<span class="font-headline text-primary font-bold tracking-widest text-xl opacity-80">COS</span>
+</div>
+<!-- Main Content Area -->
+<main class="flex flex-col items-center justify-center space-y-12 w-full mt-[-10vh] glass-panel p-10 md:p-16 rounded-[2.5rem]">
+<div class="space-y-6">
+<h1 class="font-headline text-5xl md:text-7xl font-extrabold text-white tracking-tighter leading-tight drop-shadow-lg" style="letter-spacing: -0.04em;">
+                    Meet your<br/>second mind.
+                </h1>
+<p class="font-body text-white/80 text-lg md:text-xl max-w-xl mx-auto leading-relaxed font-light drop-shadow-md" style="letter-spacing: 0.01em;">
+                    Drop everything about your life in here. COS compiles it, connects it, and reflects it back to you in ways you've never seen.
+                </p>
+</div>
+<!-- Primary Action -->
+<div class="pt-8">
+<button class="group relative inline-flex items-center justify-center px-8 py-4 glass-button rounded-full font-headline font-semibold text-lg tracking-wide transition-all duration-300">
+<span>Begin building your brain</span>
+<span class="material-symbols-outlined ml-2 group-hover:translate-x-1 transition-transform duration-300">arrow_forward</span>
+</button>
+</div>
+</main>
+<!-- Footer / Trust Badges -->
+<footer class="w-full text-center pb-8 opacity-60">
+<p class="font-label text-sm text-on-surface-variant tracking-widest uppercase flex items-center justify-center space-x-3 drop-shadow-md">
+<span class="material-symbols-outlined text-[16px]">lock</span>
+<span>Private. Local. Yours alone.</span>
+</p>
+</footer>
+</div>
+</body></html>

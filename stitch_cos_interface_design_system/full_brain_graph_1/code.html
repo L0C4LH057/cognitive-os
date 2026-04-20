@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Obsidian Oracle - Brain Graph</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "secondary-container": "#0060a8",
+                        "tertiary-fixed": "#ff8eae",
+                        "on-background": "#e7e4f0",
+                        "primary-fixed": "#9c94fd",
+                        "surface-container-low": "#13121c",
+                        "secondary": "#5aa7fc",
+                        "secondary-fixed": "#b5d4ff",
+                        "inverse-on-surface": "#55545e",
+                        "on-tertiary-container": "#4c0021",
+                        "tertiary": "#ff89ac",
+                        "inverse-primary": "#5a51b5",
+                        "tertiary-dim": "#f9709b",
+                        "tertiary-fixed-dim": "#ff75a1",
+                        "tertiary-container": "#fc729e",
+                        "secondary-fixed-dim": "#9cc7ff",
+                        "on-primary-fixed": "#000000",
+                        "on-error-container": "#ffb2b9",
+                        "surface-dim": "#0d0d16",
+                        "on-surface-variant": "#acaab5",
+                        "on-tertiary-fixed-variant": "#760137",
+                        "on-secondary-fixed": "#003561",
+                        "surface-container-high": "#1f1f2a",
+                        "surface-tint": "#aba3ff",
+                        "on-secondary-container": "#f6f7ff",
+                        "surface-variant": "#252531",
+                        "surface-container-lowest": "#000000",
+                        "surface-container-highest": "#252531",
+                        "primary-dim": "#9991fa",
+                        "outline": "#76747f",
+                        "surface-container": "#191923",
+                        "background": "#0d0d16",
+                        "surface-bright": "#2b2b38",
+                        "on-secondary": "#002648",
+                        "on-primary-fixed-variant": "#25167f",
+                        "surface": "#0d0d16",
+                        "on-tertiary": "#62002d",
+                        "error": "#ff6e84",
+                        "on-tertiary-fixed": "#380017",
+                        "error-dim": "#d73357",
+                        "on-primary": "#281a82",
+                        "inverse-surface": "#fcf8ff",
+                        "on-primary-container": "#1b0477",
+                        "outline-variant": "#484751",
+                        "primary-container": "#9c94fd",
+                        "on-surface": "#e7e4f0",
+                        "error-container": "#a70138",
+                        "secondary-dim": "#54a1f6",
+                        "primary-fixed-dim": "#8f87ee",
+                        "on-error": "#490013",
+                        "primary": "#aba3ff",
+                        "on-secondary-fixed-variant": "#005291",
+                        "domain-knowledge": "#378ADD"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    fontFamily: {
+                        "headline": ["Plus Jakarta Sans", "sans-serif"],
+                        "body": ["Inter", "sans-serif"],
+                        "label": ["Inter", "sans-serif"]
+                    },
+                    backgroundImage: {
+                        'abyss-gradient': 'radial-gradient(circle at top left, #12121f, #080810)'
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { background-color: #080810; overflow: hidden; }
+        .glass-panel {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            border-left: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+        }
+        .sacred-knowledge-badge {
+            background: rgba(55, 138, 221, 0.15);
+        }
+        .sacred-knowledge-dot {
+            background-color: #378ADD;
+        }
+    </style>
+</head>
+<body class="text-on-background font-body bg-abyss-gradient h-screen w-screen relative">
+<!-- TopNavBar (Shared Component) - Rendered for Desktop Top-Level Navigation Context -->
+<nav class="hidden md:flex fixed top-0 w-full z-50 justify-between items-center px-6 h-16 bg-[#080810]/40 backdrop-blur-2xl border-b border-white/10 shadow-[0_4px_30px_rgba(0,0,0,0.1)] font-['Plus_Jakarta_Sans'] tracking-tight">
+<div class="flex items-center gap-8">
+<span class="text-2xl font-bold tracking-tighter text-[#aba3ff]">COS</span>
+<div class="flex gap-6 items-center">
+<a class="text-[#acaab5] hover:text-white transition-colors duration-300" href="#">Home</a>
+<a class="text-[#aba3ff] font-semibold flex items-center gap-2" href="#">Brain</a>
+<a class="text-[#acaab5] hover:text-white transition-colors duration-300" href="#">Upload</a>
+<a class="text-[#acaab5] hover:text-white transition-colors duration-300" href="#">Ask</a>
+</div>
+</div>
+<div class="flex items-center gap-6 text-[#aba3ff]">
+<span class="text-sm font-label tracking-widest opacity-80">847 nodes</span>
+<button class="hover:text-white transition-colors duration-300">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<img alt="User profile avatar" class="w-8 h-8 rounded-full border border-white/20" data-alt="close up profile photo of a person with dramatic high key studio lighting on dark background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBPjemiQtYaRY8KFC0hbTITNiHB80Nm9gXO2V1L4pJOE7IHXazXgV6ev7vvp9nUAWjqCoom1xJ1uQoT9d8WDxcyrEDDHvBxQObq57VsE1DjoEIpkIRBRPgLb_Ho1HoqS67npotrTCqz1U9elqQ3VFDv8n8CHEQZfWUJOuopF4Z--abKBlmAWFat0WuR6EuVoN9Kia8-Ra4zT_1AWeUm94Am_B6L1fxltxSlFV5WKxEMWjSd4Vse38R7-Sid0ZwWLuF6rOBXrJHab5L1"/>
+</div>
+</nav>
+<!-- NavigationDrawer - Suppressed (Using TopNav/BottomNav shell) -->
+<!-- Main Canvas Area (The Brain Graph Simulation) -->
+<main class="absolute inset-0 z-0">
+<!-- Simulated Graph Canvas Background -->
+<div class="w-full h-full relative" style="background-image: radial-gradient(circle at center, rgba(171,163,255,0.05) 0%, transparent 70%);">
+<!-- Simulated Nodes and Connections -->
+<!-- Wing Node (Large) -->
+<div class="absolute top-1/3 left-1/3 w-4 h-4 rounded-full bg-primary shadow-[0_0_20px_rgba(171,163,255,0.8)] z-10 flex items-center justify-center cursor-pointer hover:scale-125 transition-transform">
+<div class="w-1 h-1 bg-white rounded-full"></div>
+<span class="absolute top-6 text-[10px] font-label text-on-surface-variant whitespace-nowrap">Quantum Architecture</span>
+</div>
+<!-- Connection Line -->
+<div class="absolute top-1/3 left-1/3 w-64 h-[1px] bg-gradient-to-r from-primary to-[#378ADD] origin-left transform rotate-12 opacity-40"></div>
+<!-- Tunnel Connection (Dashed) -->
+<div class="absolute top-1/3 left-1/3 w-48 h-[1px] border-t border-dashed border-[#acaab5] origin-left transform -rotate-15 opacity-30"></div>
+<!-- Room Node (Medium) -->
+<div class="absolute top-[40%] left-[48%] w-3 h-3 rounded-full bg-[#378ADD] shadow-[0_0_15px_rgba(55,138,221,0.6)] z-10 cursor-pointer hover:bg-secondary">
+<span class="absolute top-5 text-[9px] font-label text-on-surface-variant whitespace-nowrap">Neural Mapping</span>
+</div>
+<!-- Tunnel Node (Small) -->
+<div class="absolute top-[28%] left-[45%] w-2 h-2 rounded-full bg-surface-bright border border-outline-variant z-10 cursor-pointer"></div>
+<!-- Distant Node Cluster -->
+<div class="absolute top-2/3 right-1/4 w-3 h-3 rounded-full bg-tertiary shadow-[0_0_15px_rgba(255,137,172,0.4)] z-10 opacity-60"></div>
+<div class="absolute top-[65%] right-[22%] w-2 h-2 rounded-full bg-tertiary opacity-40 z-10"></div>
+<div class="absolute top-2/3 right-1/4 w-32 h-[1px] bg-gradient-to-r from-tertiary to-transparent origin-left transform -rotate-45 opacity-20"></div>
+</div>
+</main>
+<!-- Floating UI Overlays -->
+<!-- Top-Left: Node Info Card -->
+<div class="absolute top-24 left-6 z-20 w-80 glass-panel rounded-2xl p-6 flex flex-col gap-xl">
+<div>
+<div class="flex items-center justify-between mb-4">
+<span class="font-label text-[11px] uppercase tracking-widest text-on-surface-variant">Active Node</span>
+<span class="material-symbols-outlined text-on-surface-variant text-sm">page_info</span>
+</div>
+<h1 class="font-headline text-2xl font-bold tracking-tight text-on-background mb-2 leading-tight">Quantum Architecture Framework</h1>
+<div class="flex items-center gap-3 mt-4">
+<div class="sacred-knowledge-badge rounded-full px-3 py-1 flex items-center gap-2">
+<div class="w-1.5 h-1.5 rounded-full sacred-knowledge-dot"></div>
+<span class="font-label text-[11px] text-on-background tracking-wide uppercase">Knowledge</span>
+</div>
+<span class="font-label text-[11px] text-on-surface-variant border border-outline-variant rounded-full px-3 py-1">Wing</span>
+</div>
+</div>
+<div class="flex flex-col gap-4 pt-4 border-t border-white/10">
+<div class="flex justify-between items-center">
+<span class="font-label text-[11px] text-on-surface-variant">Born</span>
+<span class="font-body text-sm text-on-background">14 Mar 2025</span>
+</div>
+<div class="flex justify-between items-center">
+<span class="font-label text-[11px] text-on-surface-variant">Connections</span>
+<span class="font-body text-sm text-primary font-semibold">24 Direct</span>
+</div>
+</div>
+</div>
+<!-- Top-Right: Controls -->
+<div class="absolute top-24 right-6 z-20 flex flex-col gap-4">
+<!-- Domain Filters -->
+<div class="glass-panel rounded-2xl p-2 flex flex-col gap-2">
+<button class="w-8 h-8 rounded-xl bg-white/5 border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] hover:bg-white/10 flex items-center justify-center group transition-all" title="Goals">
+<div class="w-3 h-3 rounded-full bg-[#7F77DD] opacity-80 group-hover:opacity-100 shadow-[0_0_8px_rgba(127,119,221,0.6)]"></div>
+</button>
+<button class="w-8 h-8 rounded-xl bg-white/5 border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] hover:bg-white/10 flex items-center justify-center group transition-all" title="Knowledge">
+<div class="w-3 h-3 rounded-full bg-[#378ADD] opacity-100 ring-2 ring-white/20 shadow-[0_0_8px_rgba(55,138,221,0.8)]"></div>
+</button>
+<button class="w-8 h-8 rounded-xl bg-white/5 border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] hover:bg-white/10 flex items-center justify-center group transition-all" title="Projects">
+<div class="w-3 h-3 rounded-full bg-[#D85A30] opacity-40 group-hover:opacity-100 shadow-[0_0_8px_rgba(216,90,48,0.4)]"></div>
+</button>
+<button class="w-8 h-8 rounded-xl bg-white/5 border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] hover:bg-white/10 flex items-center justify-center group transition-all" title="People">
+<div class="w-3 h-3 rounded-full bg-[#D4537E] opacity-40 group-hover:opacity-100 shadow-[0_0_8px_rgba(212,83,126,0.4)]"></div>
+</button>
+</div>
+<!-- Graph Tools -->
+<div class="glass-panel rounded-2xl p-2 flex flex-col gap-2">
+<button class="w-8 h-8 rounded-xl text-white/70 hover:text-white bg-white/5 border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] hover:bg-white/10 flex items-center justify-center transition-all">
+<span class="material-symbols-outlined text-[20px]">360</span>
+</button>
+<button class="w-8 h-8 rounded-xl text-white/70 hover:text-white bg-white/5 border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] hover:bg-white/10 flex items-center justify-center transition-all">
+<span class="material-symbols-outlined text-[20px]">zoom_in</span>
+</button>
+<button class="w-8 h-8 rounded-xl text-white/70 hover:text-white bg-white/5 border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] hover:bg-white/10 flex items-center justify-center transition-all">
+<span class="material-symbols-outlined text-[20px]">zoom_out</span>
+</button>
+<button class="w-8 h-8 rounded-xl text-white/70 hover:text-white bg-white/5 border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] hover:bg-white/10 flex items-center justify-center transition-all">
+<span class="material-symbols-outlined text-[20px]">restart_alt</span>
+</button>
+</div>
+</div>
+<!-- Bottom: Timeline Scrubber & Stats Bar -->
+<div class="absolute bottom-28 md:bottom-12 left-1/2 transform -translate-x-1/2 z-20 w-[90%] max-w-3xl glass-panel rounded-full px-6 py-4 flex items-center gap-6">
+<!-- Stats -->
+<div class="flex-shrink-0 flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">hub</span>
+<span class="font-label text-[11px] uppercase tracking-widest text-on-background">847 Nodes</span>
+<span class="text-outline-variant px-1">·</span>
+<span class="font-label text-[11px] uppercase tracking-widest text-on-surface-variant">1.2k Conn</span>
+</div>
+<!-- Scrubber Track -->
+<div class="flex-grow relative h-8 flex items-center">
+<div class="absolute w-full h-1 bg-white/10 rounded-full overflow-hidden shadow-[inset_0_1px_2px_rgba(0,0,0,0.5)]">
+<div class="h-full bg-gradient-to-r from-primary via-secondary to-[#378ADD] w-[75%] rounded-full opacity-80"></div>
+</div>
+<!-- Playhead -->
+<div class="absolute left-[75%] transform -translate-x-1/2 w-4 h-4 bg-white rounded-full shadow-[0_0_15px_rgba(255,255,255,0.8),inset_0_-2px_4px_rgba(0,0,0,0.2)] cursor-pointer"></div>
+<!-- Timeline Labels -->
+<div class="absolute -bottom-5 w-full flex justify-between font-label text-[9px] text-white/60 tracking-wider">
+<span>Jan</span>
+<span class="text-primary font-medium drop-shadow-[0_0_5px_rgba(171,163,255,0.5)]">Mar 2025</span>
+<span>Dec</span>
+</div>
+</div>
+</div>
+<!-- BottomNavBar (Shared Component) - Rendered for Mobile Top-Level Navigation Context -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 h-20 pb-safe bg-[#0d0d16]/40 backdrop-blur-2xl border-t border-white/10 shadow-[0_-10px_40px_rgba(0,0,0,0.6)] font-['Inter'] text-[10px] uppercase tracking-widest">
+<a class="flex flex-col items-center justify-center text-[#acaab5] opacity-60 hover:opacity-100 hover:text-[#5aa7fc] transition-all duration-500 gap-1" href="#">
+<span class="material-symbols-outlined">home</span>
+<span>Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#aba3ff] scale-110 shadow-[0_0_15px_rgba(171,163,255,0.3)] transition-all duration-500 gap-1" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">psychology</span>
+<span>Brain</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#acaab5] opacity-60 hover:opacity-100 hover:text-[#5aa7fc] transition-all duration-500 gap-1" href="#">
+<span class="material-symbols-outlined">add_circle</span>
+<span>Upload</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#acaab5] opacity-60 hover:opacity-100 hover:text-[#5aa7fc] transition-all duration-500 gap-1" href="#">
+<span class="material-symbols-outlined">chat_bubble</span>
+<span>Ask</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#acaab5] opacity-60 hover:opacity-100 hover:text-[#5aa7fc] transition-all duration-500 gap-1" href="#">
+<span class="material-symbols-outlined">person</span>
+<span>Profile</span>
+</a>
+</nav>
+</body></html>

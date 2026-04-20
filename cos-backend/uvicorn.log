@@ -1,0 +1,25 @@
+INFO:     Started server process [302914]
+INFO:     Waiting for application startup.
+2026-04-19 15:13:11,195 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-04-19 15:13:11,195 INFO sqlalchemy.engine.Engine PRAGMA main.table_info("users")
+2026-04-19 15:13:11,195 INFO sqlalchemy.engine.Engine [raw sql] ()
+2026-04-19 15:13:11,197 INFO sqlalchemy.engine.Engine PRAGMA main.table_info("source_files")
+2026-04-19 15:13:11,197 INFO sqlalchemy.engine.Engine [raw sql] ()
+2026-04-19 15:13:11,197 INFO sqlalchemy.engine.Engine PRAGMA main.table_info("extracted_facts")
+2026-04-19 15:13:11,198 INFO sqlalchemy.engine.Engine [raw sql] ()
+2026-04-19 15:13:11,198 INFO sqlalchemy.engine.Engine PRAGMA main.table_info("insights")
+2026-04-19 15:13:11,198 INFO sqlalchemy.engine.Engine [raw sql] ()
+2026-04-19 15:13:11,199 INFO sqlalchemy.engine.Engine PRAGMA main.table_info("conversation_sessions")
+2026-04-19 15:13:11,199 INFO sqlalchemy.engine.Engine [raw sql] ()
+2026-04-19 15:13:11,200 INFO sqlalchemy.engine.Engine PRAGMA main.table_info("conversation_messages")
+2026-04-19 15:13:11,200 INFO sqlalchemy.engine.Engine [raw sql] ()
+2026-04-19 15:13:11,200 INFO sqlalchemy.engine.Engine PRAGMA main.table_info("metabolism_logs")
+2026-04-19 15:13:11,200 INFO sqlalchemy.engine.Engine [raw sql] ()
+2026-04-19 15:13:11,201 INFO sqlalchemy.engine.Engine COMMIT
+INFO:     Application startup complete.
+ERROR:    [Errno 98] error while attempting to bind on address ('0.0.0.0', 8000): address already in use
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+Initialized empty in-memory graph.
+COS backend online.
+COS backend shutting down.

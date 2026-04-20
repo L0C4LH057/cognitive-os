@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Ask COS - Premium Chat Interface</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary-container": "#0060a8",
+                        "tertiary-fixed": "#ff8eae",
+                        "on-background": "#e7e4f0",
+                        "primary-fixed": "#9c94fd",
+                        "surface-container-low": "#13121c",
+                        "secondary": "#5aa7fc",
+                        "secondary-fixed": "#b5d4ff",
+                        "inverse-on-surface": "#55545e",
+                        "on-tertiary-container": "#4c0021",
+                        "tertiary": "#ff89ac",
+                        "inverse-primary": "#5a51b5",
+                        "tertiary-dim": "#f9709b",
+                        "tertiary-fixed-dim": "#ff75a1",
+                        "tertiary-container": "#fc729e",
+                        "secondary-fixed-dim": "#9cc7ff",
+                        "on-primary-fixed": "#000000",
+                        "on-error-container": "#ffb2b9",
+                        "surface-dim": "#0d0d16",
+                        "on-surface-variant": "#acaab5",
+                        "on-tertiary-fixed-variant": "#760137",
+                        "on-secondary-fixed": "#003561",
+                        "surface-container-high": "#1f1f2a",
+                        "surface-tint": "#aba3ff",
+                        "on-secondary-container": "#f6f7ff",
+                        "surface-variant": "#252531",
+                        "surface-container-lowest": "#000000",
+                        "surface-container-highest": "#252531",
+                        "primary-dim": "#9991fa",
+                        "outline": "#76747f",
+                        "surface-container": "#191923",
+                        "background": "#0d0d16",
+                        "surface-bright": "#2b2b38",
+                        "on-secondary": "#002648",
+                        "on-primary-fixed-variant": "#25167f",
+                        "surface": "#0d0d16",
+                        "on-tertiary": "#62002d",
+                        "error": "#ff6e84",
+                        "on-tertiary-fixed": "#380017",
+                        "error-dim": "#d73357",
+                        "on-primary": "#281a82",
+                        "inverse-surface": "#fcf8ff",
+                        "on-primary-container": "#1b0477",
+                        "outline-variant": "#484751",
+                        "primary-container": "#9c94fd",
+                        "on-surface": "#e7e4f0",
+                        "error-container": "#a70138",
+                        "secondary-dim": "#54a1f6",
+                        "primary-fixed-dim": "#8f87ee",
+                        "on-error": "#490013",
+                        "primary": "#aba3ff",
+                        "on-secondary-fixed-variant": "#005291"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {},
+                    "fontFamily": {
+                        "headline": ["Plus Jakarta Sans"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { background-color: theme('colors.surface-dim'); color: theme('colors.on-surface'); }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 0.5px solid rgba(255, 255, 255, 0.15);
+        }
+        .sacred-goals { color: #7F77DD; background: rgba(127, 119, 221, 0.15); border: 0.5px solid rgba(127, 119, 221, 0.3); }
+        .sacred-projects { color: #D85A30; background: rgba(216, 90, 48, 0.15); border: 0.5px solid rgba(216, 90, 48, 0.3); }
+        .sacred-knowledge { color: #378ADD; background: rgba(55, 138, 221, 0.15); border: 0.5px solid rgba(55, 138, 221, 0.3); }
+    </style>
+</head>
+<body class="font-body antialiased min-h-screen flex flex-col relative pb-32">
+<!-- TopNavBar Component -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-6 h-16 bg-[#080810]/80 backdrop-blur-xl border-b border-white/10 shadow-2xl shadow-black/50">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-2xl" data-icon="psychology">psychology</span>
+<span class="text-2xl font-bold tracking-tighter text-[#aba3ff] font-['Plus_Jakarta_Sans']">COS</span>
+</div>
+<div class="flex items-center gap-4">
+<span class="text-xs text-on-surface-variant font-label tracking-wider uppercase">847 nodes</span>
+<button class="text-[#acaab5] hover:text-white transition-colors duration-300">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+</div>
+</header>
+<!-- NavigationDrawer Component (Hidden on mobile, visible md+) -->
+<nav class="hidden md:flex flex-col h-full py-8 gap-4 fixed left-0 top-16 w-80 bg-[#080810]/95 backdrop-blur-2xl border-r border-white/10 shadow-[20px_0_40px_rgba(0,0,0,0.4)] z-40 transition-transform">
+<div class="px-6 mb-6">
+<h2 class="text-[#aba3ff] font-black tracking-widest text-lg font-['Plus_Jakarta_Sans']">Node Intelligence</h2>
+<p class="text-xs text-on-surface-variant mt-1">Obsidian Oracle Analysis</p>
+</div>
+<div class="flex flex-col gap-2">
+<a class="text-[#acaab5] hover:bg-white/5 transition-all hover:pl-6 py-3 px-6 flex items-center gap-4" href="#">
+<span class="material-symbols-outlined" data-icon="target">target</span>
+<span class="font-light font-['Plus_Jakarta_Sans']">Goals</span>
+</a>
+<a class="text-[#acaab5] hover:bg-white/5 transition-all hover:pl-6 py-3 px-6 flex items-center gap-4" href="#">
+<span class="material-symbols-outlined" data-icon="payments">payments</span>
+<span class="font-light font-['Plus_Jakarta_Sans']">Finance</span>
+</a>
+<a class="text-[#acaab5] hover:bg-white/5 transition-all hover:pl-6 py-3 px-6 flex items-center gap-4" href="#">
+<span class="material-symbols-outlined" data-icon="inventory_2">inventory_2</span>
+<span class="font-light font-['Plus_Jakarta_Sans']">Projects</span>
+</a>
+<a class="text-[#acaab5] hover:bg-white/5 transition-all hover:pl-6 py-3 px-6 flex items-center gap-4" href="#">
+<span class="material-symbols-outlined" data-icon="groups">groups</span>
+<span class="font-light font-['Plus_Jakarta_Sans']">People</span>
+</a>
+<a class="text-[#acaab5] hover:bg-white/5 transition-all hover:pl-6 py-3 px-6 flex items-center gap-4" href="#">
+<span class="material-symbols-outlined" data-icon="person_pin">person_pin</span>
+<span class="font-light font-['Plus_Jakarta_Sans']">Personal</span>
+</a>
+<a class="text-[#acaab5] hover:bg-white/5 transition-all hover:pl-6 py-3 px-6 flex items-center gap-4" href="#">
+<span class="material-symbols-outlined" data-icon="menu_book">menu_book</span>
+<span class="font-light font-['Plus_Jakarta_Sans']">Knowledge</span>
+</a>
+</div>
+</nav>
+<!-- Main Content Canvas -->
+<main class="flex-1 w-full max-w-4xl mx-auto pt-24 px-4 md:pl-88 relative flex flex-col justify-end">
+<!-- Header / Context Indicator -->
+<div class="flex flex-col items-center mb-12 text-center opacity-80">
+<h1 class="font-headline text-3xl font-bold tracking-tight text-on-surface mb-4">Ask COS</h1>
+<div class="flex items-center gap-2 bg-surface-container-low px-4 py-1.5 rounded-full border border-white/5">
+<div class="w-2 h-2 rounded-full bg-[#7F77DD] shadow-[0_0_8px_#7F77DD]"></div>
+<div class="w-2 h-2 rounded-full bg-[#D85A30] shadow-[0_0_8px_#D85A30]"></div>
+<div class="w-2 h-2 rounded-full bg-[#378ADD] shadow-[0_0_8px_#378ADD]"></div>
+<span class="text-xs text-on-surface-variant ml-2">Powered by your 847 nodes</span>
+</div>
+</div>
+<!-- Chat Stream -->
+<div class="flex flex-col gap-8 pb-32">
+<!-- User Message -->
+<div class="flex justify-end">
+<div class="bg-surface-bright px-6 py-4 rounded-t-2xl rounded-bl-2xl max-w-lg shadow-[0_10px_30px_rgba(0,0,0,0.3)]">
+<p class="text-on-surface font-body text-sm leading-relaxed">How am I doing on my goals?</p>
+</div>
+</div>
+<!-- COS Message -->
+<div class="flex justify-start">
+<div class="glass-panel px-6 py-6 rounded-t-2xl rounded-br-2xl max-w-2xl relative shadow-[0_20px_40px_rgba(0,0,0,0.4)]">
+<div class="absolute -left-3 -top-3 w-8 h-8 rounded-full bg-surface-dim border border-white/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-sm" data-icon="psychology">psychology</span>
+</div>
+<p class="text-on-surface font-body text-sm leading-relaxed mb-6">
+                        You have high momentum in <span class="text-[#D85A30] font-medium">Projects</span>, but <span class="text-[#7F77DD] font-medium">Goals</span> show slight tension based on recent node activity. Your primary objectives are well-defined, yet actionable steps remain unlinked.
+                    </p>
+<!-- Contextual Insights -->
+<div class="flex flex-wrap gap-3 mb-4">
+<div class="sacred-goals px-3 py-1.5 rounded-full flex items-center gap-2 text-xs font-medium">
+<span class="material-symbols-outlined text-[14px]" data-icon="target">target</span>
+                            Goals
+                        </div>
+<div class="sacred-projects px-3 py-1.5 rounded-full flex items-center gap-2 text-xs font-medium">
+<span class="material-symbols-outlined text-[14px]" data-icon="inventory_2">inventory_2</span>
+                            Projects
+                        </div>
+</div>
+<!-- Inline Chips -->
+<div class="mt-4 pt-4 border-t border-white/5">
+<a class="inline-flex items-center gap-2 bg-surface-container-low hover:bg-surface-bright transition-colors px-3 py-1.5 rounded-md border border-white/5 text-xs text-on-surface-variant hover:text-secondary group" href="#">
+<span>Q3 Strategy · Goals</span>
+<span class="material-symbols-outlined text-[12px] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" data-icon="north_east">north_east</span>
+</a>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Floating Input Area -->
+<div class="fixed bottom-20 md:bottom-6 left-0 w-full z-40 px-4 flex justify-center pointer-events-none">
+<div class="w-full max-w-3xl pointer-events-auto">
+<!-- Suggestions -->
+<div class="flex gap-3 mb-4 overflow-x-auto pb-2 scrollbar-hide px-2">
+<button class="whitespace-nowrap glass-panel px-4 py-2 rounded-full text-xs text-on-surface-variant hover:text-white transition-colors">
+                    What patterns appear in my life?
+                </button>
+<button class="whitespace-nowrap glass-panel px-4 py-2 rounded-full text-xs text-on-surface-variant hover:text-white transition-colors">
+                    Who relates to my current projects?
+                </button>
+</div>
+<!-- Input Box -->
+<div class="glass-panel rounded-full p-2 flex items-center gap-2 bg-[#0d0d16]/80 shadow-[0_10px_40px_rgba(0,0,0,0.5)]">
+<button class="p-3 text-on-surface-variant hover:text-primary transition-colors rounded-full hover:bg-white/5">
+<span class="material-symbols-outlined" data-icon="attach_file">attach_file</span>
+</button>
+<input class="flex-1 bg-transparent border-none text-sm focus:ring-0 text-on-surface placeholder-on-surface-variant/50 px-2" placeholder="Ask the Oracle..." type="text"/>
+<button class="p-3 text-on-surface-variant hover:text-primary transition-colors rounded-full hover:bg-white/5">
+<span class="material-symbols-outlined" data-icon="mic">mic</span>
+</button>
+<button class="p-3 bg-primary text-on-primary rounded-full hover:bg-primary-dim transition-colors shadow-[0_0_15px_rgba(171,163,255,0.4)]">
+<span class="material-symbols-outlined" data-icon="send" data-weight="fill">send</span>
+</button>
+</div>
+</div>
+</div>
+<!-- BottomNavBar Component (Visible on mobile, hidden md+) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 h-20 pb-safe bg-[#0d0d16]/90 backdrop-blur-lg rounded-t-3xl border-t border-white/5 shadow-[0_-10px_40px_rgba(0,0,0,0.6)]">
+<a class="flex flex-col items-center justify-center text-[#acaab5] opacity-60 hover:opacity-100 hover:text-[#5aa7fc] transition-all duration-500 gap-1" href="#">
+<span class="material-symbols-outlined" data-icon="home">home</span>
+<span class="font-['Inter'] text-[10px] uppercase tracking-widest">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#acaab5] opacity-60 hover:opacity-100 hover:text-[#5aa7fc] transition-all duration-500 gap-1" href="#">
+<span class="material-symbols-outlined" data-icon="psychology">psychology</span>
+<span class="font-['Inter'] text-[10px] uppercase tracking-widest">Brain</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#acaab5] opacity-60 hover:opacity-100 hover:text-[#5aa7fc] transition-all duration-500 gap-1" href="#">
+<span class="material-symbols-outlined text-3xl" data-icon="add_circle">add_circle</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#aba3ff] scale-110 shadow-[0_0_15px_rgba(171,163,255,0.3)] transition-all duration-500 gap-1" href="#">
+<span class="material-symbols-outlined" data-icon="chat_bubble" data-weight="fill">chat_bubble</span>
+<span class="font-['Inter'] text-[10px] uppercase tracking-widest">Ask</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#acaab5] opacity-60 hover:opacity-100 hover:text-[#5aa7fc] transition-all duration-500 gap-1" href="#">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+<span class="font-['Inter'] text-[10px] uppercase tracking-widest">Profile</span>
+</a>
+</nav>
+</body></html>

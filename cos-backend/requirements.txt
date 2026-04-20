@@ -1,0 +1,49 @@
+# COS Backend — Python Dependencies
+
+# Web framework
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+python-multipart==0.0.12
+pydantic==2.9.2
+pydantic-settings==2.5.2
+httpx==0.27.2
+
+# Database — SQLite (Zero Infrastructure)
+sqlalchemy[asyncio]==2.0.36
+aiosqlite==0.20.0
+alembic==1.13.3
+
+# Cache / Queue (Local processing via APScheduler)
+apscheduler==3.11.0
+
+# AI / NLP Providers
+anthropic==0.40.0
+openai==1.55.0          # For Whisper transcription / OpenAI provision
+google-genai==0.3.0     # For Gemini
+
+# NLP
+spacy==3.8.3
+en-core-web-sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0.tar.gz
+
+# Document parsing
+pdfplumber==0.11.4
+python-docx==1.1.2
+openpyxl==3.1.5
+pandas==2.2.3
+
+# LLM orchestration (removed due to custom implementations)
+
+# Graph math
+networkx==3.4.2
+scipy==1.14.1
+numpy==2.1.3
+
+# Auth
+pyjwt==2.10.0
+python-jose==3.3.0
+
+# Utils
+python-dotenv==1.0.1
+aiofiles==24.1.0
+Pillow==11.0.0          # image processing
+rapidfuzz==3.10.1       # fuzzy entity linking

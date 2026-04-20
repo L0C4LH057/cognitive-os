@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Life Mirror - Node Intelligence</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "secondary-container": "#0060a8",
+                    "tertiary-fixed": "#ff8eae",
+                    "on-background": "#e7e4f0",
+                    "primary-fixed": "#9c94fd",
+                    "surface-container-low": "#13121c",
+                    "secondary": "#5aa7fc",
+                    "secondary-fixed": "#b5d4ff",
+                    "inverse-on-surface": "#55545e",
+                    "on-tertiary-container": "#4c0021",
+                    "tertiary": "#ff89ac",
+                    "inverse-primary": "#5a51b5",
+                    "tertiary-dim": "#f9709b",
+                    "tertiary-fixed-dim": "#ff75a1",
+                    "tertiary-container": "#fc729e",
+                    "secondary-fixed-dim": "#9cc7ff",
+                    "on-primary-fixed": "#000000",
+                    "on-error-container": "#ffb2b9",
+                    "surface-dim": "#0d0d16",
+                    "on-surface-variant": "#acaab5",
+                    "on-tertiary-fixed-variant": "#760137",
+                    "on-secondary-fixed": "#003561",
+                    "surface-container-high": "#1f1f2a",
+                    "surface-tint": "#aba3ff",
+                    "on-secondary-container": "#f6f7ff",
+                    "surface-variant": "#252531",
+                    "surface-container-lowest": "#000000",
+                    "surface-container-highest": "#252531",
+                    "primary-dim": "#9991fa",
+                    "outline": "#76747f",
+                    "surface-container": "#191923",
+                    "background": "#0d0d16",
+                    "surface-bright": "#2b2b38",
+                    "on-secondary": "#002648",
+                    "on-primary-fixed-variant": "#25167f",
+                    "surface": "#0d0d16",
+                    "on-tertiary": "#62002d",
+                    "error": "#ff6e84",
+                    "on-tertiary-fixed": "#380017",
+                    "error-dim": "#d73357",
+                    "on-primary": "#281a82",
+                    "inverse-surface": "#fcf8ff",
+                    "on-primary-container": "#1b0477",
+                    "outline-variant": "#484751",
+                    "primary-container": "#9c94fd",
+                    "on-surface": "#e7e4f0",
+                    "error-container": "#a70138",
+                    "secondary-dim": "#54a1f6",
+                    "primary-fixed-dim": "#8f87ee",
+                    "on-error": "#490013",
+                    "primary": "#aba3ff",
+                    "on-secondary-fixed-variant": "#005291"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {},
+            "fontFamily": {
+                    "headline": [
+                            "Plus Jakarta Sans"
+                    ],
+                    "body": [
+                            "Inter"
+                    ],
+                    "label": [
+                            "Inter"
+                    ]
+            }
+        },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: theme('colors.surface-dim');
+            color: theme('colors.on-surface');
+            background-image: radial-gradient(circle at top left, #12121f, #080810);
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+        
+        /* Domain Colors */
+        .domain-goals { background-color: rgba(127, 119, 221, 0.15); color: #7F77DD; }
+        .domain-goals-dot { background-color: #7F77DD; }
+        .domain-finance { background-color: rgba(29, 158, 117, 0.15); color: #1D9E75; }
+        .domain-finance-dot { background-color: #1D9E75; }
+        .domain-projects { background-color: rgba(216, 90, 48, 0.15); color: #D85A30; }
+        .domain-projects-dot { background-color: #D85A30; }
+        .domain-people { background-color: rgba(212, 83, 126, 0.15); color: #D4537E; }
+        .domain-people-dot { background-color: #D4537E; }
+        .domain-personal { background-color: rgba(239, 159, 39, 0.15); color: #EF9F27; }
+        .domain-personal-dot { background-color: #EF9F27; }
+        .domain-knowledge { background-color: rgba(55, 138, 221, 0.15); color: #378ADD; }
+        .domain-knowledge-dot { background-color: #378ADD; }
+
+        /* Custom scrollbar for webkit */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.1); 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1); 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2); 
+        }
+
+        /* Glassmorphism Styles */
+        .glass-panel {
+            background: rgba(8, 8, 16, 0.6) !important;
+            backdrop-filter: blur(24px) !important;
+            -webkit-backdrop-filter: blur(24px) !important;
+            position: relative;
+            border: none !important;
+            box-shadow: 0 10px 40px -10px rgba(0,0,0,0.5);
+        }
+        
+        .glass-panel::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 1px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0.05) 50%, rgba(171, 163, 255, 0.2) 100%);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+        
+        @keyframes floatGlow {
+            0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.5; }
+            50% { transform: translate(-20px, 20px) scale(1.1); opacity: 0.8; }
+        }
+        @keyframes floatGlow2 {
+            0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.4; }
+            50% { transform: translate(30px, -20px) scale(1.05); opacity: 0.7; }
+        }
+    </style>
+</head>
+<body class="font-body antialiased pb-24 md:pb-0 relative">
+<!-- Organic Glass Glows -->
+<div class="fixed inset-0 z-[-1] overflow-hidden pointer-events-none">
+<div class="absolute top-[-10%] left-[-10%] w-[60vw] h-[60vw] bg-primary/20 rounded-full blur-[120px] mix-blend-screen" style="animation: floatGlow 15s ease-in-out infinite;"></div>
+<div class="absolute bottom-[-20%] right-[-10%] w-[70vw] h-[70vw] bg-secondary/15 rounded-full blur-[150px] mix-blend-screen" style="animation: floatGlow2 20s ease-in-out infinite;"></div>
+<div class="absolute top-[30%] left-[40%] w-[50vw] h-[50vw] bg-tertiary/10 rounded-full blur-[100px] mix-blend-screen" style="animation: floatGlow 18s ease-in-out infinite reverse;"></div>
+</div>
+<!-- TopNavBar (hidden md:flex) -->
+<nav class="hidden md:flex fixed top-0 w-full z-50 flex justify-between items-center px-6 h-16 glass-panel font-headline tracking-tight text-[#aba3ff]">
+<div class="flex items-center gap-6 z-10">
+<span class="text-2xl font-bold tracking-tighter text-[#aba3ff]">COS</span>
+<span class="text-sm font-body text-on-surface-variant">Good morning, Node. Your brain has 847 nodes.</span>
+</div>
+<div class="flex items-center gap-4 z-10">
+<span class="text-sm font-body text-on-surface-variant mr-2">847 nodes</span>
+<button class="w-8 h-8 rounded-full overflow-hidden border border-white/20 hover:border-primary/50 transition-colors duration-300">
+<img alt="User profile avatar" class="w-full h-full object-cover" data-alt="close up portrait of a futuristic person in cinematic lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDlTEuHVy8T5SFGtHM2_G50X5vb6L-vTAbljTyNi84y5dFhs8FB7B25DSH9BrEvbIuaRAWCCJS-ncPnHiZsMVFcnomk-RYGiPsX80aXv-3mKyc7LJnGyD-kwIQLQ9occYue_NMd37HRMKhoMDYg6fNUrBLvFdO-eiSnpxEhh7Ter88DfykXJwUFcvGoTbAhj3wyEDBHF3ofozRvGLgbqMDeyLTFJThofPb7NH156TQUpYguNiHvKRKfAR_-q2N05etls-3hjNE8NhpO"/>
+</button>
+<button class="w-8 h-8 flex items-center justify-center text-[#acaab5] hover:text-white transition-colors duration-300 Active scale-95 duration-200">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">settings</span>
+</button>
+</div>
+</nav>
+<!-- NavigationDrawer (hidden md:flex) -->
+<aside class="hidden md:flex fixed left-0 top-16 bottom-0 w-64 glass-panel flex-col py-8 gap-4 z-40 overflow-y-auto">
+<div class="px-6 mb-8 z-10">
+<h2 class="font-headline text-[#aba3ff] font-black tracking-widest uppercase text-xs mb-1">Node Intelligence</h2>
+<p class="font-body text-[10px] text-on-surface-variant uppercase tracking-wider">Obsidian Oracle Analysis</p>
+</div>
+<nav class="flex flex-col gap-1 w-full z-10">
+<a class="flex items-center gap-4 py-3 px-6 bg-white/5 border-l-2 border-[#aba3ff] text-white font-headline font-light smooth-slide-in-out" href="#">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">target</span>
+<span class="text-sm">Goals</span>
+</a>
+<a class="flex items-center gap-4 py-3 px-6 text-[#acaab5] hover:bg-white/5 hover:pl-8 transition-all duration-300 font-headline font-light smooth-slide-in-out" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">payments</span>
+<span class="text-sm">Finance</span>
+</a>
+<a class="flex items-center gap-4 py-3 px-6 text-[#acaab5] hover:bg-white/5 hover:pl-8 transition-all duration-300 font-headline font-light smooth-slide-in-out" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">inventory_2</span>
+<span class="text-sm">Projects</span>
+</a>
+<a class="flex items-center gap-4 py-3 px-6 text-[#acaab5] hover:bg-white/5 hover:pl-8 transition-all duration-300 font-headline font-light smooth-slide-in-out" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">groups</span>
+<span class="text-sm">People</span>
+</a>
+<a class="flex items-center gap-4 py-3 px-6 text-[#acaab5] hover:bg-white/5 hover:pl-8 transition-all duration-300 font-headline font-light smooth-slide-in-out" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">person_pin</span>
+<span class="text-sm">Personal</span>
+</a>
+<a class="flex items-center gap-4 py-3 px-6 text-[#acaab5] hover:bg-white/5 hover:pl-8 transition-all duration-300 font-headline font-light smooth-slide-in-out" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">menu_book</span>
+<span class="text-sm">Knowledge</span>
+</a>
+</nav>
+</aside>
+<!-- Main Content Area -->
+<main class="md:ml-64 md:pt-16 min-h-screen relative z-10">
+<div class="max-w-7xl mx-auto px-4 md:px-8 py-8">
+<!-- Mobile Header (visible only on mobile) -->
+<div class="md:hidden flex justify-between items-center mb-8">
+<div>
+<span class="text-2xl font-headline font-bold tracking-tighter text-primary block">COS</span>
+<span class="text-xs font-body text-on-surface-variant">847 nodes</span>
+</div>
+<button class="w-10 h-10 rounded-full overflow-hidden border border-white/20">
+<img alt="User profile avatar" class="w-full h-full object-cover" data-alt="close up portrait of a futuristic person in cinematic lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDfF12kmth0p5qM0yOBNCyGoEBwM4DD8hoUgwk44GEfls9wT39oBbhxWWtBrUJ4jnJ-u8BKMhbl8Mq8c71JuAPjAeBJ2sofLvgbpJ6qxp5n_SwQ4Eq5GKdv91uhluc8PLJeXE5F9NeKOunUHa6dUs-kidHsnEji04JPSc0wYsebZZlhnch4XqHGbP4lBRuNQM0jMYX4PIb9DeVX6L207lCHzpwRKRTx3HkEh-bomKMBHyEzYZuipbHdBaRE5roHQdjHUBzLPmtDgJCx"/>
+</button>
+</div>
+<div class="mb-12">
+<h1 class="font-headline text-4xl md:text-5xl lg:text-6xl text-white tracking-tighter mb-4 drop-shadow-md" style="letter-spacing: -0.02em;">Life Mirror.</h1>
+<!-- Domain Filters -->
+<div class="flex flex-wrap gap-2 mt-8">
+<button class="px-4 py-1.5 rounded-full glass-panel text-white text-xs font-label uppercase tracking-widest">All</button>
+<button class="px-4 py-1.5 rounded-full glass-panel domain-goals text-xs font-label uppercase tracking-widest flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full domain-goals-dot block"></span>Goals</button>
+<button class="px-4 py-1.5 rounded-full glass-panel domain-finance text-xs font-label uppercase tracking-widest flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full domain-finance-dot block"></span>Finance</button>
+<button class="px-4 py-1.5 rounded-full glass-panel domain-projects text-xs font-label uppercase tracking-widest flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full domain-projects-dot block"></span>Projects</button>
+<button class="px-4 py-1.5 rounded-full glass-panel domain-people text-xs font-label uppercase tracking-widest flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full domain-people-dot block"></span>People</button>
+<button class="px-4 py-1.5 rounded-full glass-panel domain-personal text-xs font-label uppercase tracking-widest flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full domain-personal-dot block"></span>Personal</button>
+<button class="px-4 py-1.5 rounded-full glass-panel domain-knowledge text-xs font-label uppercase tracking-widest flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full domain-knowledge-dot block"></span>Knowledge</button>
+</div>
+</div>
+<!-- Two Column Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+<!-- Left Column (Insight Feed) -->
+<div class="lg:col-span-8 flex flex-col gap-6">
+<!-- Weekly Digest Banner -->
+<div class="glass-panel rounded-2xl p-6 relative overflow-hidden group">
+<div class="absolute top-0 right-0 w-64 h-64 bg-primary/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 group-hover:bg-primary/30 transition-all duration-700"></div>
+<div class="relative z-10 flex items-start gap-4">
+<div class="w-10 h-10 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center flex-shrink-0 backdrop-blur-md">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+</div>
+<div>
+<h3 class="font-headline text-lg text-white font-medium mb-1">This week in your brain</h3>
+<p class="font-body text-sm text-on-surface-variant">3 new connections discovered across your Personal and Knowledge domains.</p>
+</div>
+</div>
+</div>
+<!-- Insight Cards Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<!-- Insight Card 1 -->
+<div class="glass-panel rounded-2xl p-6 flex flex-col gap-xl relative hover:bg-white/[0.02] transition-colors duration-300">
+<div class="flex justify-between items-start mb-6 z-10">
+<span class="px-3 py-1 rounded-full domain-knowledge text-[10px] font-label uppercase tracking-widest flex items-center gap-1.5 border border-white/5 backdrop-blur-sm"><span class="w-1.5 h-1.5 rounded-full domain-knowledge-dot block"></span>Knowledge</span>
+<span class="text-[10px] font-label text-on-surface-variant uppercase tracking-wider">Evolution</span>
+</div>
+<div class="flex-grow z-10">
+<h4 class="font-headline text-xl text-white mb-3" style="letter-spacing: -0.01em;">Cognitive Shift Detected</h4>
+<p class="font-body text-sm text-on-surface-variant leading-relaxed mb-6">Your recent reading patterns indicate a shift towards systems thinking, aligning with your Q3 Project goals.</p>
+</div>
+<div class="mt-auto border-t border-white/10 pt-4 z-10 relative">
+<a class="inline-flex items-center gap-2 text-xs font-label text-secondary hover:text-white transition-colors uppercase tracking-widest" href="#">
+                                    Explore this <span class="material-symbols-outlined text-sm">arrow_outward</span>
+</a>
+</div>
+</div>
+<!-- Insight Card 2 -->
+<div class="glass-panel rounded-2xl p-6 flex flex-col gap-xl relative hover:bg-white/[0.02] transition-colors duration-300">
+<div class="flex justify-between items-start mb-6 z-10">
+<span class="px-3 py-1 rounded-full domain-goals text-[10px] font-label uppercase tracking-widest flex items-center gap-1.5 border border-white/5 backdrop-blur-sm"><span class="w-1.5 h-1.5 rounded-full domain-goals-dot block"></span>Goals</span>
+<span class="text-[10px] font-label text-on-surface-variant uppercase tracking-wider">Connection</span>
+</div>
+<div class="flex-grow z-10">
+<h4 class="font-headline text-xl text-white mb-3" style="letter-spacing: -0.01em;">Goal Alignment Risk</h4>
+<p class="font-body text-sm text-on-surface-variant leading-relaxed mb-6">Time spent on 'Project Alpha' is conflicting with your stated priority for 'Health &amp; Fitness' routines.</p>
+</div>
+<div class="mt-auto border-t border-white/10 pt-4 z-10 relative">
+<a class="inline-flex items-center gap-2 text-xs font-label text-secondary hover:text-white transition-colors uppercase tracking-widest" href="#">
+                                    Explore this <span class="material-symbols-outlined text-sm">arrow_outward</span>
+</a>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Column (Mini Brain Orb) -->
+<div class="lg:col-span-4 sticky top-24">
+<div class="glass-panel rounded-3xl p-8 flex flex-col items-center relative overflow-hidden">
+<div class="absolute inset-0 bg-gradient-to-b from-white/5 to-transparent pointer-events-none"></div>
+<h3 class="font-headline text-sm text-on-surface-variant uppercase tracking-widest w-full text-center mb-8 z-10 relative">Node Topology</h3>
+<!-- Abstract Brain Visualization Placeholder -->
+<div class="w-[280px] h-[280px] relative rounded-full mb-8 flex items-center justify-center z-10">
+<!-- Background glow -->
+<div class="absolute inset-0 bg-primary/10 rounded-full blur-2xl animate-pulse"></div>
+<!-- Static representation of 3D node graph -->
+<div class="relative w-full h-full rounded-full border border-white/10 bg-black/20 backdrop-blur-xl overflow-hidden flex items-center justify-center shadow-inner">
+<!-- Node connections abstract art -->
+<svg class="opacity-80" height="100%" viewbox="0 0 200 200" width="100%" xmlns="http://www.w3.org/2000/svg">
+<path d="M100,50 Q150,80 140,140" fill="none" stroke="rgba(200,200,255,0.3)" stroke-dasharray="2,2" stroke-width="1"></path>
+<path d="M60,140 Q50,80 100,50" fill="none" stroke="rgba(200,200,255,0.3)" stroke-dasharray="2,2" stroke-width="1"></path>
+<path d="M100,100 L140,140" fill="none" stroke="rgba(90,167,252,0.6)" stroke-width="0.5"></path>
+<path d="M100,100 L60,140" fill="none" stroke="rgba(90,167,252,0.6)" stroke-width="0.5"></path>
+<path d="M100,100 L100,50" fill="none" stroke="rgba(90,167,252,0.6)" stroke-width="0.5"></path>
+<!-- Nodes -->
+<circle cx="100" cy="100" fill="#aba3ff" filter="drop-shadow(0 0 4px #aba3ff)" r="4"></circle>
+<circle cx="100" cy="50" fill="#5aa7fc" filter="drop-shadow(0 0 3px #5aa7fc)" r="3"></circle>
+<circle cx="140" cy="140" fill="#ff89ac" filter="drop-shadow(0 0 3px #ff89ac)" r="2.5"></circle>
+<circle cx="60" cy="140" fill="#acaab5" r="2"></circle>
+<circle cx="160" cy="100" fill="#acaab5" r="1.5"></circle>
+<circle cx="40" cy="90" fill="#acaab5" r="1.5"></circle>
+<circle cx="120" cy="30" fill="#acaab5" r="1"></circle>
+</svg>
+<div class="absolute inset-0 bg-gradient-to-t from-[#080810]/80 via-transparent to-white/5 opacity-80 mix-blend-overlay pointer-events-none"></div>
+</div>
+</div>
+<button class="w-full py-4 rounded-xl bg-white/5 hover:bg-white/10 text-white font-label text-xs uppercase tracking-widest border border-white/10 backdrop-blur-md transition-colors duration-300 flex items-center justify-center gap-2 z-10 relative shadow-[0_4px_15px_rgba(0,0,0,0.2)]">
+                            Open full brain <span class="material-symbols-outlined text-sm">explore</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- BottomNavBar (md:hidden) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 h-20 pb-safe glass-panel font-body text-[10px] uppercase tracking-widest">
+<a class="flex flex-col items-center justify-center text-[#aba3ff] scale-110 shadow-[0_0_15px_rgba(171,163,255,0.3)] Cubic-bezier transition-all duration-500 gap-1 z-10" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">home</span>
+<span>Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#acaab5] opacity-60 hover:opacity-100 hover:text-[#5aa7fc] Cubic-bezier transition-all duration-500 gap-1 z-10" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">psychology</span>
+<span>Brain</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#acaab5] opacity-60 hover:opacity-100 hover:text-[#5aa7fc] Cubic-bezier transition-all duration-500 gap-1 z-10" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">add_circle</span>
+<span>Upload</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#acaab5] opacity-60 hover:opacity-100 hover:text-[#5aa7fc] Cubic-bezier transition-all duration-500 gap-1 z-10" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">chat_bubble</span>
+<span>Ask</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#acaab5] opacity-60 hover:opacity-100 hover:text-[#5aa7fc] Cubic-bezier transition-all duration-500 gap-1 z-10" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">person</span>
+<span>Profile</span>
+</a>
+</nav>
+</body></html>

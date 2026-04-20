@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>COS - Ingestion Preview</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                            "on-primary-container": "#1b0477",
+                            "primary-fixed": "#9c94fd",
+                            "on-secondary-fixed-variant": "#005291",
+                            "on-surface": "#e7e4f0",
+                            "on-primary": "#281a82",
+                            "error-container": "#a70138",
+                            "surface-container-low": "#13121c",
+                            "on-surface-variant": "#acaab5",
+                            "on-error": "#490013",
+                            "on-secondary-fixed": "#003561",
+                            "surface-container": "#191923",
+                            "on-tertiary-fixed-variant": "#760137",
+                            "outline-variant": "#484751",
+                            "tertiary-fixed": "#ff8eae",
+                            "primary-container": "#9c94fd",
+                            "surface-container-lowest": "#000000",
+                            "primary": "#aba3ff",
+                            "primary-dim": "#9991fa",
+                            "error": "#ff6e84",
+                            "tertiary-container": "#fc729e",
+                            "on-tertiary-fixed": "#380017",
+                            "on-primary-fixed-variant": "#25167f",
+                            "surface-bright": "#2b2b38",
+                            "background": "#0d0d16",
+                            "on-background": "#e7e4f0",
+                            "secondary": "#5aa7fc",
+                            "on-tertiary": "#62002d",
+                            "surface": "#0d0d16",
+                            "secondary-fixed": "#b5d4ff",
+                            "inverse-primary": "#5a51b5",
+                            "surface-container-high": "#1f1f2a",
+                            "inverse-surface": "#fcf8ff",
+                            "surface-container-highest": "#252531",
+                            "secondary-container": "#0060a8",
+                            "error-dim": "#d73357",
+                            "on-primary-fixed": "#000000",
+                            "surface-variant": "#252531",
+                            "surface-tint": "#aba3ff",
+                            "inverse-on-surface": "#55545e",
+                            "surface-dim": "#0d0d16",
+                            "tertiary": "#ff89ac",
+                            "on-secondary-container": "#f6f7ff",
+                            "tertiary-fixed-dim": "#ff75a1",
+                            "on-error-container": "#ffb2b9",
+                            "on-secondary": "#002648",
+                            "secondary-dim": "#54a1f6",
+                            "outline": "#76747f",
+                            "tertiary-dim": "#f9709b",
+                            "secondary-fixed-dim": "#9cc7ff",
+                            "primary-fixed-dim": "#8f87ee",
+                            "on-tertiary-container": "#4c0021",
+                            "domain-goals": "#7F77DD",
+                            "domain-finance": "#1D9E75",
+                            "domain-projects": "#D85A30",
+                            "domain-people": "#D4537E",
+                            "domain-personal": "#EF9F27",
+                            "domain-knowledge": "#378ADD"
+                    },
+                    "borderRadius": {
+                            "DEFAULT": "0.125rem",
+                            "lg": "0.25rem",
+                            "xl": "0.5rem",
+                            "full": "0.75rem"
+                    },
+                    "fontFamily": {
+                            "headline": ["Plus Jakarta Sans", "sans-serif"],
+                            "body": ["Inter", "sans-serif"],
+                            "label": ["Inter", "sans-serif"]
+                    },
+                    "backgroundImage": {
+                        'cosmic-gradient': 'radial-gradient(circle at top left, #12121f, #080810)',
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .glass-panel {
+            background-color: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 0.5px solid rgba(255, 255, 255, 0.15);
+        }
+        .liquid-glass {
+            background: linear-gradient(145deg, rgba(171,163,255,0.1) 0%, rgba(90,167,252,0.05) 100%);
+            backdrop-filter: blur(20px);
+            border: 0.5px solid rgba(255, 255, 255, 0.2);
+            box-shadow: inset 0 0 20px rgba(171,163,255,0.1), 0 20px 40px rgba(0,0,0,0.4);
+        }
+        .tunnel-dash {
+            border: 2px dashed rgba(200,200,255,0.2);
+        }
+    </style>
+</head>
+<body class="bg-surface-dim text-on-surface font-body antialiased min-h-screen bg-cosmic-gradient selection:bg-primary selection:text-surface-dim overflow-x-hidden">
+<!-- TopNavBar (Detached Glass) -->
+<nav class="fixed top-0 left-0 right-0 z-50 flex justify-between items-center px-8 h-16 max-w-[1400px] mx-auto bg-[#0d0d16]/60 backdrop-blur-2xl rounded-2xl mt-4 mx-4 border-[0.5px] border-white/10 shadow-[0_20px_40px_rgba(0,0,0,0.6)] font-['Plus_Jakarta_Sans'] tracking-[-0.02em]">
+<div class="flex items-center gap-8">
+<span class="text-2xl font-black tracking-tighter text-[#aba3ff] drop-shadow-[0_0_8px_rgba(171,163,255,0.4)]">COS</span>
+<div class="hidden md:flex gap-6">
+<!-- No active nav intent for onboarding -->
+<a class="text-slate-400 font-medium hover:bg-white/5 hover:text-white transition-all duration-300 ease-out px-3 py-1 rounded-md" href="#">Insights</a>
+<a class="text-slate-400 font-medium hover:bg-white/5 hover:text-white transition-all duration-300 ease-out px-3 py-1 rounded-md" href="#">Nexus</a>
+<a class="text-slate-400 font-medium hover:bg-white/5 hover:text-white transition-all duration-300 ease-out px-3 py-1 rounded-md" href="#">Archive</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="hidden md:flex items-center bg-surface-container-low rounded-full px-4 py-1.5 border-[0.5px] border-white/10 text-on-surface-variant text-sm">
+<span class="material-symbols-outlined text-[18px] mr-2">search</span>
+<input class="bg-transparent border-none focus:ring-0 p-0 w-32 placeholder-on-surface-variant/50 font-label" placeholder="Search Obsidian..." type="text"/>
+</div>
+<button class="text-[#aba3ff] hover:bg-white/5 p-2 rounded-full transition-all duration-300">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button class="text-[#aba3ff] hover:bg-white/5 p-2 rounded-full transition-all duration-300">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+<img alt="User Intelligence Profile" class="w-8 h-8 rounded-full border-[0.5px] border-primary ml-2 object-cover" data-alt="Close up portrait of a young woman with neutral expression, moody cinematic lighting, cyberpunk aesthetic" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC42EsujTnsuCCqVMC8yWfQZPmuxPLnKrqR0euM5MOEz_UvMUSnrKBK0llnSoHCJpQQonLBDKGrGEgfGh0Wu4x72q_GuOqoFa3qsAoBCKlTvffujvkMOGvN8Q_bB3D6cpbQzxu6cI-4KrVRy-7SQuFdsqRZzo6IxPHKt9kwJUIIvvZWWfYH-bwiXsoIapBlsLid71uJ2Ya3-Voxspkz2t3p6grPd6JPSTE7BFqH8GumCFoZqwji70W7DUGp9YkMaWTdTfZHvpkOE5KB"/>
+</div>
+</nav>
+<!-- Main Content Canvas -->
+<main class="pt-32 pb-24 px-6 md:px-12 max-w-[1200px] mx-auto min-h-screen flex flex-col items-center justify-center">
+<!-- Header Section -->
+<div class="text-center mb-12 max-w-2xl">
+<div class="flex items-center justify-center gap-2 mb-4 text-secondary">
+<span class="material-symbols-outlined text-sm">auto_awesome</span>
+<span class="font-label text-xs tracking-[0.05em] uppercase">Step 3 of 4</span>
+</div>
+<h1 class="font-headline text-4xl md:text-5xl font-bold tracking-[-0.02em] text-on-surface mb-4">
+                Initiate Ingestion
+            </h1>
+<p class="font-body text-on-surface-variant text-sm md:text-base max-w-lg mx-auto">
+                Drop your initial dataset into the Obsidian core. The oracle will parse, connect, and illuminate the patterns.
+            </p>
+</div>
+<!-- Drop Zone (Liquid Glass Aesthetic) -->
+<div class="w-full max-w-3xl liquid-glass rounded-3xl p-1 relative overflow-hidden group">
+<!-- Inner dashed area -->
+<div class="tunnel-dash rounded-[22px] h-[400px] flex flex-col items-center justify-center relative z-10 transition-colors duration-300 group-hover:border-primary/50 group-hover:bg-primary/5 cursor-pointer">
+<!-- Central Icon Cluster -->
+<div class="relative w-32 h-32 mb-8 flex items-center justify-center">
+<div class="absolute inset-0 bg-primary/20 blur-2xl rounded-full"></div>
+<div class="w-20 h-20 rounded-full bg-surface-container-high border-[0.5px] border-primary/30 flex items-center justify-center z-10 shadow-[0_0_30px_rgba(171,163,255,0.2)]">
+<span class="material-symbols-outlined text-4xl text-primary" data-icon="cloud_upload">cloud_upload</span>
+</div>
+<!-- Orbiting decorative nodes -->
+<div class="absolute top-0 right-0 w-3 h-3 bg-secondary rounded-full blur-[1px]"></div>
+<div class="absolute bottom-4 left-2 w-2 h-2 bg-tertiary rounded-full blur-[1px]"></div>
+</div>
+<h3 class="font-headline text-xl text-on-surface font-semibold mb-2">Drag &amp; Drop Intelligence</h3>
+<p class="font-label text-sm text-on-surface-variant tracking-[0.05em] mb-6">CSV, JSON, PDF, or raw text blocks</p>
+<button class="bg-surface-bright text-on-surface px-6 py-2.5 rounded-full font-label text-sm border-[0.5px] border-outline-variant hover:bg-surface-container-highest hover:border-primary/50 transition-all duration-300">
+                    Browse System Files
+                </button>
+</div>
+<!-- Ambient Background Effects inside Drop Zone -->
+<div class="absolute top-[-50%] left-[-50%] w-[200%] h-[200%] bg-[radial-gradient(circle,rgba(171,163,255,0.03)_0%,transparent_70%)] opacity-50 pointer-events-none"></div>
+</div>
+<!-- Processing Indicator (Static Preview) -->
+<div class="mt-12 flex flex-col items-center opacity-60">
+<div class="flex gap-2 mb-3">
+<div class="w-1.5 h-1.5 rounded-full bg-primary"></div>
+<div class="w-1.5 h-1.5 rounded-full bg-primary/50"></div>
+<div class="w-1.5 h-1.5 rounded-full bg-primary/20"></div>
+</div>
+<span class="font-label text-xs text-on-surface-variant tracking-[0.05em]">AWAITING DATA STREAM</span>
+</div>
+<!-- Navigation Actions -->
+<div class="w-full max-w-3xl flex justify-between items-center mt-16 border-t-[0.5px] border-white/5 pt-8">
+<button class="flex items-center text-on-surface-variant hover:text-on-surface font-label text-sm transition-colors">
+<span class="material-symbols-outlined text-sm mr-2" data-icon="arrow_back">arrow_back</span>
+                Previous Phase
+            </button>
+<button class="bg-primary/10 text-primary px-8 py-3 rounded-full font-label text-sm border-[0.5px] border-primary/30 flex items-center hover:bg-primary/20 hover:shadow-[0_0_20px_rgba(171,163,255,0.2)] transition-all duration-300">
+                Skip for Now
+                <span class="material-symbols-outlined text-sm ml-2" data-icon="arrow_forward">arrow_forward</span>
+</button>
+</div>
+</main>
+</body></html>

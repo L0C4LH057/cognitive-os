@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>COS Chat</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "secondary-dim": "#54a1f6",
+                    "secondary": "#5aa7fc",
+                    "on-primary-container": "#1b0477",
+                    "surface-container-lowest": "#000000",
+                    "primary": "#aba3ff",
+                    "on-secondary-fixed-variant": "#005291",
+                    "primary-container": "#9c94fd",
+                    "secondary-fixed-dim": "#9cc7ff",
+                    "surface-container-low": "#13121c",
+                    "surface-bright": "#2b2b38",
+                    "surface-container": "#191923",
+                    "on-primary-fixed": "#000000",
+                    "secondary-fixed": "#b5d4ff",
+                    "primary-dim": "#9991fa",
+                    "on-secondary-container": "#f6f7ff",
+                    "error": "#ff6e84",
+                    "inverse-surface": "#fcf8ff",
+                    "tertiary-fixed-dim": "#ff75a1",
+                    "primary-fixed-dim": "#8f87ee",
+                    "on-tertiary-fixed": "#380017",
+                    "surface-container-high": "#1f1f2a",
+                    "on-secondary": "#002648",
+                    "error-container": "#a70138",
+                    "surface-container-highest": "#252531",
+                    "outline-variant": "#484751",
+                    "tertiary-dim": "#f9709b",
+                    "error-dim": "#d73357",
+                    "outline": "#76747f",
+                    "secondary-container": "#0060a8",
+                    "on-primary": "#281a82",
+                    "tertiary-fixed": "#ff8eae",
+                    "inverse-primary": "#5a51b5",
+                    "tertiary-container": "#fc729e",
+                    "on-background": "#e7e4f0",
+                    "surface-variant": "#252531",
+                    "inverse-on-surface": "#55545e",
+                    "on-primary-fixed-variant": "#25167f",
+                    "tertiary": "#ff89ac",
+                    "on-error": "#490013",
+                    "primary-fixed": "#9c94fd",
+                    "on-tertiary": "#62002d",
+                    "surface-dim": "#0d0d16",
+                    "on-surface": "#e7e4f0",
+                    "on-tertiary-fixed-variant": "#760137",
+                    "on-error-container": "#ffb2b9",
+                    "background": "#0d0d16",
+                    "on-tertiary-container": "#4c0021",
+                    "surface": "#0d0d16",
+                    "on-secondary-fixed": "#003561",
+                    "surface-tint": "#aba3ff",
+                    "on-surface-variant": "#acaab5",
+                    "domain-goals": "#7F77DD",
+                    "domain-finance": "#1D9E75",
+                    "domain-projects": "#D85A30",
+                    "domain-people": "#D4537E",
+                    "domain-personal": "#EF9F27",
+                    "domain-knowledge": "#378ADD"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {},
+            "fontFamily": {
+                    "headline": [
+                            "Plus Jakarta Sans"
+                    ],
+                    "body": [
+                            "Inter"
+                    ],
+                    "label": [
+                            "Inter"
+                    ]
+            }
+    },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: theme('colors.surface-dim');
+            background-image: radial-gradient(circle at top left, #12121f, #080810);
+            background-attachment: fixed;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 0.5px solid rgba(255, 255, 255, 0.15);
+        }
+        .ambient-shadow {
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+        .tunnel-connection {
+            border-bottom: 1px dashed rgba(200,200,255,0.2);
+        }
+    </style>
+</head>
+<body class="text-on-surface font-body antialiased min-h-screen flex flex-col md:flex-row overflow-hidden">
+<!-- TopNavBar (Mobile Only) -->
+<nav class="md:hidden fixed top-0 left-0 right-0 z-50 flex justify-between items-center px-6 py-3 max-w-7xl mx-auto bg-white/5 dark:bg-[#0d0d16]/40 backdrop-blur-xl rounded-full mt-4 mx-4 border-[0.5px] border-white/20 shadow-[0_20px_40px_rgba(0,0,0,0.4)] transition-all duration-300">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-[#aba3ff]">search</span>
+</div>
+<div class="text-2xl font-bold text-[#aba3ff] tracking-[-0.02em] font-headline tracking-tight">COS</div>
+<div class="flex items-center gap-4 text-[#aba3ff]">
+<button class="hover:bg-white/10 transition-all duration-300 rounded-full p-2 scale-95 transition-transform duration-200 ease-out"><span class="material-symbols-outlined">notifications</span></button>
+<button class="hover:bg-white/10 transition-all duration-300 rounded-full p-2 scale-95 transition-transform duration-200 ease-out"><span class="material-symbols-outlined">account_circle</span></button>
+</div>
+</nav>
+<!-- SideNavBar (Web) -->
+<nav class="hidden md:flex fixed left-0 top-0 bottom-0 w-72 flex-col p-6 z-40 bg-[#080810]/80 backdrop-blur-2xl h-[calc(100vh-2rem)] m-4 rounded-3xl border-[0.5px] border-white/10 shadow-2xl">
+<div class="flex items-center gap-4 mb-10">
+<div class="w-10 h-10 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container font-headline font-bold">U</div>
+<div>
+<h1 class="text-[#aba3ff] font-['Plus_Jakarta_SANS'] font-bold text-lg leading-tight">Cognitive OS</h1>
+<p class="text-white/40 text-xs font-label tracking-wide">The Obsidian Oracle</p>
+</div>
+</div>
+<div class="flex flex-col gap-2 flex-grow">
+<a class="flex items-center gap-3 px-4 py-3 text-white/40 hover:text-white/80 hover:bg-white/5 transition-colors ease-in-out duration-200 rounded-xl font-['Inter'] text-sm tracking-wide" href="#">
+<span class="material-symbols-outlined text-lg">home</span> Home
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 text-white/40 hover:text-white/80 hover:bg-white/5 transition-colors ease-in-out duration-200 rounded-xl font-['Inter'] text-sm tracking-wide" href="#">
+<span class="material-symbols-outlined text-lg">psychology</span> Brain
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 text-white/40 hover:text-white/80 hover:bg-white/5 transition-colors ease-in-out duration-200 rounded-xl font-['Inter'] text-sm tracking-wide" href="#">
+<span class="material-symbols-outlined text-lg">cloud_upload</span> Upload
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 bg-[#aba3ff]/10 text-[#aba3ff] rounded-xl font-['Inter'] text-sm tracking-wide ease-in-out duration-200" href="#">
+<span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 1;">chat_bubble</span> Ask
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 text-white/40 hover:text-white/80 hover:bg-white/5 transition-colors ease-in-out duration-200 rounded-xl font-['Inter'] text-sm tracking-wide" href="#">
+<span class="material-symbols-outlined text-lg">settings</span> Settings
+            </a>
+</div>
+<div class="mt-auto border-t border-white/5 pt-6 flex flex-col gap-2">
+<div class="text-xs text-white/30 uppercase tracking-widest font-label mb-2 px-4">Domains</div>
+<a class="flex items-center gap-3 px-4 py-2 text-white/40 hover:text-white/80 hover:bg-white/5 transition-colors ease-in-out duration-200 rounded-xl font-['Inter'] text-sm tracking-wide" href="#">
+<span class="material-symbols-outlined text-sm text-domain-goals">target</span> Goals
+            </a>
+<a class="flex items-center gap-3 px-4 py-2 text-white/40 hover:text-white/80 hover:bg-white/5 transition-colors ease-in-out duration-200 rounded-xl font-['Inter'] text-sm tracking-wide" href="#">
+<span class="material-symbols-outlined text-sm text-domain-finance">payments</span> Finance
+            </a>
+<a class="flex items-center gap-3 px-4 py-2 text-white/40 hover:text-white/80 hover:bg-white/5 transition-colors ease-in-out duration-200 rounded-xl font-['Inter'] text-sm tracking-wide" href="#">
+<span class="material-symbols-outlined text-sm text-domain-projects">account_tree</span> Projects
+            </a>
+<a class="flex items-center gap-3 px-4 py-2 text-white/40 hover:text-white/80 hover:bg-white/5 transition-colors ease-in-out duration-200 rounded-xl font-['Inter'] text-sm tracking-wide" href="#">
+<span class="material-symbols-outlined text-sm text-domain-people">groups</span> People
+            </a>
+<a class="flex items-center gap-3 px-4 py-2 text-white/40 hover:text-white/80 hover:bg-white/5 transition-colors ease-in-out duration-200 rounded-xl font-['Inter'] text-sm tracking-wide" href="#">
+<span class="material-symbols-outlined text-sm text-domain-personal">person_pin</span> Personal
+            </a>
+<a class="flex items-center gap-3 px-4 py-2 text-white/40 hover:text-white/80 hover:bg-white/5 transition-colors ease-in-out duration-200 rounded-xl font-['Inter'] text-sm tracking-wide" href="#">
+<span class="material-symbols-outlined text-sm text-domain-knowledge">menu_book</span> Knowledge
+            </a>
+</div>
+</nav>
+<!-- Main Chat Area -->
+<main class="flex-1 md:ml-80 pt-24 md:pt-8 p-4 md:p-8 flex flex-col h-screen relative z-10">
+<!-- Chat History -->
+<div class="flex-1 overflow-y-auto space-y-8 pb-32 pr-2 custom-scrollbar">
+<!-- User Message -->
+<div class="flex justify-end">
+<div class="glass-panel p-5 rounded-2xl rounded-tr-sm max-w-2xl bg-surface-container-low text-on-surface">
+<p class="font-body text-sm leading-relaxed">What were the key takeaways from the Q3 architecture meeting, and how do they impact the Alpha project timeline?</p>
+</div>
+</div>
+<!-- COS Message -->
+<div class="flex justify-start">
+<div class="glass-panel p-6 rounded-2xl rounded-tl-sm max-w-3xl ambient-shadow relative overflow-hidden">
+<div class="absolute top-0 left-0 w-1 h-full bg-primary opacity-50"></div>
+<div class="flex items-center gap-3 mb-4">
+<span class="material-symbols-outlined text-primary text-xl" style="font-variation-settings: 'FILL' 1;">psychology</span>
+<span class="font-headline font-bold text-primary tracking-tight">COS Insight</span>
+<div class="flex gap-2 ml-auto">
+<span class="bg-domain-projects/15 text-domain-projects px-3 py-1 rounded-full text-xs font-label flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-domain-projects"></span>Projects</span>
+<span class="bg-domain-knowledge/15 text-domain-knowledge px-3 py-1 rounded-full text-xs font-label flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-domain-knowledge"></span>Knowledge</span>
+</div>
+</div>
+<div class="space-y-4 font-body text-sm text-on-surface-variant leading-relaxed">
+<p>Based on the <span class="inline-flex items-center gap-1 bg-white/5 border border-white/10 px-2 py-0.5 rounded-md text-secondary hover:text-secondary-dim cursor-pointer transition-colors"><span class="material-symbols-outlined text-[14px]">description</span> Q3 Architecture Sync</span> notes, the primary takeaway is the shift towards a decentralized micro-services model.</p>
+<div class="bg-surface-container-lowest/50 p-4 rounded-xl border border-white/5 space-y-3 my-4">
+<h4 class="text-on-surface font-medium text-xs uppercase tracking-wider">Timeline Impacts for Alpha</h4>
+<ul class="space-y-2">
+<li class="flex items-start gap-2">
+<span class="material-symbols-outlined text-domain-projects text-sm mt-0.5">warning</span>
+<span>Phase 2 integration delayed by 2 weeks to accommodate the new <span class="tunnel-connection cursor-pointer hover:text-white transition-colors">API Gateway refactor</span>.</span>
+</li>
+<li class="flex items-start gap-2">
+<span class="material-symbols-outlined text-domain-people text-sm mt-0.5">group</span>
+<span>Sarah's team needs to reallocate 2 engineers to handle the <span class="inline-flex items-center gap-1 bg-white/5 border border-white/10 px-2 py-0.5 rounded-md text-secondary hover:text-secondary-dim cursor-pointer transition-colors"><span class="material-symbols-outlined text-[14px]">person</span> Auth Node</span> migration.</span>
+</li>
+</ul>
+</div>
+<p>I recommend reviewing the updated <span class="inline-flex items-center gap-1 bg-white/5 border border-white/10 px-2 py-0.5 rounded-md text-secondary hover:text-secondary-dim cursor-pointer transition-colors"><span class="material-symbols-outlined text-[14px]">timeline</span> Resource Allocation Graph</span> before the next sprint planning.</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Input Area -->
+<div class="absolute bottom-0 left-0 right-0 p-4 md:p-8 bg-gradient-to-t from-surface-dim via-surface-dim/90 to-transparent">
+<!-- Context Indicator -->
+<div class="flex justify-center mb-4">
+<div class="bg-surface-container-high/80 backdrop-blur-md px-4 py-1.5 rounded-full border border-white/10 flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-primary animate-pulse"></div>
+<span class="text-xs font-label text-white/50">Powered by your 847 nodes</span>
+</div>
+</div>
+<div class="max-w-4xl mx-auto">
+<div class="glass-panel rounded-2xl p-2 flex items-end gap-2 focus-within:border-primary/50 transition-colors duration-300 ambient-shadow">
+<button class="p-3 text-white/40 hover:text-primary transition-colors rounded-xl hover:bg-white/5">
+<span class="material-symbols-outlined">add</span>
+</button>
+<textarea class="w-full bg-transparent border-none text-on-surface placeholder-white/30 focus:ring-0 resize-none max-h-32 min-h-[48px] py-3 text-sm font-body" placeholder="Ask the Oracle..." rows="1"></textarea>
+<button class="p-3 bg-primary text-on-primary rounded-xl hover:bg-primary-container transition-colors shadow-lg">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">send</span>
+</button>
+</div>
+<!-- Suggested Questions -->
+<div class="flex flex-wrap gap-2 mt-4 justify-center">
+<button class="px-4 py-2 rounded-full bg-surface-container-low border border-white/5 text-xs text-white/60 hover:text-white hover:border-white/20 transition-all font-label">Summarize Q3 Architecture</button>
+<button class="px-4 py-2 rounded-full bg-surface-container-low border border-white/5 text-xs text-white/60 hover:text-white hover:border-white/20 transition-all font-label">Show Alpha project timeline</button>
+<button class="px-4 py-2 rounded-full bg-surface-container-low border border-white/5 text-xs text-white/60 hover:text-white hover:border-white/20 transition-all font-label">Find notes from Sarah</button>
+</div>
+</div>
+</div>
+</main>
+<style>
+        /* Custom Scrollbar for Chat Area */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</body></html>

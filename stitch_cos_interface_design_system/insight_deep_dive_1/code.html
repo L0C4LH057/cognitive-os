@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Insight Detail View</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary-container": "#0060a8",
+                        "tertiary-fixed": "#ff8eae",
+                        "on-background": "#e7e4f0",
+                        "primary-fixed": "#9c94fd",
+                        "surface-container-low": "#13121c",
+                        "secondary": "#5aa7fc",
+                        "secondary-fixed": "#b5d4ff",
+                        "inverse-on-surface": "#55545e",
+                        "on-tertiary-container": "#4c0021",
+                        "tertiary": "#ff89ac",
+                        "inverse-primary": "#5a51b5",
+                        "tertiary-dim": "#f9709b",
+                        "tertiary-fixed-dim": "#ff75a1",
+                        "tertiary-container": "#fc729e",
+                        "secondary-fixed-dim": "#9cc7ff",
+                        "on-primary-fixed": "#000000",
+                        "on-error-container": "#ffb2b9",
+                        "surface-dim": "#0d0d16",
+                        "on-surface-variant": "#acaab5",
+                        "on-tertiary-fixed-variant": "#760137",
+                        "on-secondary-fixed": "#003561",
+                        "surface-container-high": "#1f1f2a",
+                        "surface-tint": "#aba3ff",
+                        "on-secondary-container": "#f6f7ff",
+                        "surface-variant": "#252531",
+                        "surface-container-lowest": "#000000",
+                        "surface-container-highest": "#252531",
+                        "primary-dim": "#9991fa",
+                        "outline": "#76747f",
+                        "surface-container": "#191923",
+                        "background": "#0d0d16",
+                        "surface-bright": "#2b2b38",
+                        "on-secondary": "#002648",
+                        "on-primary-fixed-variant": "#25167f",
+                        "surface": "#0d0d16",
+                        "on-tertiary": "#62002d",
+                        "error": "#ff6e84",
+                        "on-tertiary-fixed": "#380017",
+                        "error-dim": "#d73357",
+                        "on-primary": "#281a82",
+                        "inverse-surface": "#fcf8ff",
+                        "on-primary-container": "#1b0477",
+                        "outline-variant": "#484751",
+                        "primary-container": "#9c94fd",
+                        "on-surface": "#e7e4f0",
+                        "error-container": "#a70138",
+                        "secondary-dim": "#54a1f6",
+                        "primary-fixed-dim": "#8f87ee",
+                        "on-error": "#490013",
+                        "primary": "#aba3ff",
+                        "on-secondary-fixed-variant": "#005291"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {},
+                    "fontFamily": {
+                        "headline": [
+                            "Plus Jakarta Sans"
+                        ],
+                        "body": [
+                            "Inter"
+                        ],
+                        "label": [
+                            "Inter"
+                        ]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .sacred-finance { color: #1D9E75; border-color: #1D9E75; }
+        .bg-sacred-finance-tint { background-color: rgba(29, 158, 117, 0.15); }
+        .text-sacred-finance { color: #1D9E75; }
+        
+        /* Glassmorphism & Liquid Effects */
+        .glass-panel {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%);
+            backdrop-filter: blur(32px);
+            -webkit-backdrop-filter: blur(32px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-top: 1px solid rgba(255, 255, 255, 0.3);
+            border-left: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+        }
+
+        .liquid-node {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.01) 100%);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255,255,255,0.05);
+        }
+        
+        .ambient-shadow {
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+        }
+
+        .tunnel-line {
+            border-top: 1px dashed rgba(255, 255, 255, 0.15);
+            position: absolute;
+            z-index: 0;
+        }
+
+        /* Organic Background Blobs */
+        .bg-blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.4;
+            animation: float 20s infinite ease-in-out alternate;
+            z-index: 0;
+            pointer-events: none;
+        }
+        
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(40px, -60px) scale(1.1); }
+            66% { transform: translate(-30px, 40px) scale(0.9); }
+            100% { transform: translate(0, 0) scale(1); }
+        }
+
+        .animation-delay-2000 { animation-delay: -5s; }
+        .animation-delay-4000 { animation-delay: -10s; }
+    </style>
+</head>
+<body class="bg-[#05050a] text-on-surface font-body min-h-screen flex items-center justify-center p-4 md:p-8 relative overflow-hidden">
+<!-- Liquid Background -->
+<div class="bg-blob bg-[#1D9E75] w-[600px] h-[600px] -top-[100px] -left-[100px]"></div>
+<div class="bg-blob bg-primary w-[700px] h-[700px] top-[10%] right-[0%] animation-delay-2000"></div>
+<div class="bg-blob bg-secondary w-[500px] h-[500px] bottom-[0%] left-[20%] animation-delay-4000"></div>
+<!-- Modal Container -->
+<div class="glass-panel ambient-shadow rounded-2xl w-full max-w-4xl max-h-[921px] overflow-y-auto flex flex-col relative z-10">
+<!-- Close Button -->
+<button class="absolute top-6 right-6 text-on-surface-variant hover:text-white transition-colors z-10 drop-shadow-md">
+<span class="material-symbols-outlined text-2xl">close</span>
+</button>
+<!-- Header Section -->
+<div class="p-8 md:p-12 relative border-b border-white/10">
+<!-- Decorative Finance Accent Bar -->
+<div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#1D9E75]/50 via-[#1D9E75] to-[#1D9E75]/50"></div>
+<div class="flex items-center gap-3 mb-6">
+<div class="liquid-node px-3 py-1 rounded-full flex items-center gap-2 border border-[#1D9E75]/30">
+<div class="w-2 h-2 rounded-full bg-[#1D9E75] shadow-[0_0_8px_#1D9E75]"></div>
+<span class="text-xs font-label uppercase tracking-widest text-[#1D9E75]">Finance Insight</span>
+</div>
+<span class="text-sm text-on-surface-variant font-label tracking-wide">Confidence: High (92%)</span>
+</div>
+<h1 class="font-headline text-3xl md:text-5xl font-bold tracking-tight text-white leading-tight mb-4 pr-12 drop-shadow-lg">
+                Your spending on specialized SaaS tools has doubled in the last 6 months.
+            </h1>
+<p class="text-on-surface-variant text-lg font-body max-w-2xl drop-shadow-md">
+                A pattern of fragmented subscriptions across multiple departments is leading to significant cost overlap, particularly in project management and design software.
+            </p>
+</div>
+<!-- Content Body -->
+<div class="p-8 md:p-12 grid grid-cols-1 lg:grid-cols-3 gap-10">
+<!-- Main Column (Evidence) -->
+<div class="lg:col-span-2 flex flex-col gap-8">
+<section>
+<h2 class="text-sm font-label uppercase tracking-widest text-on-surface-variant mb-6 flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-sm drop-shadow-md">hub</span>
+                        Why COS thinks this
+                    </h2>
+<!-- Evidence Graph -->
+<div class="liquid-node rounded-2xl p-8 relative min-h-[300px] flex items-center justify-center overflow-hidden">
+<!-- Connecting Lines -->
+<div class="tunnel-line w-32 top-1/2 left-1/4 -rotate-12 transform origin-left drop-shadow-md"></div>
+<div class="tunnel-line w-40 top-1/3 right-1/4 rotate-45 transform origin-right drop-shadow-md"></div>
+<div class="tunnel-line w-24 bottom-1/3 left-1/3 rotate-12 transform origin-left drop-shadow-md"></div>
+<!-- Nodes -->
+<div class="absolute top-1/4 left-1/4 transform -translate-x-1/2 -translate-y-1/2 z-10 group">
+<div class="liquid-node rounded-full px-4 py-2 flex items-center gap-2 hover:border-secondary transition-colors cursor-pointer">
+<span class="material-symbols-outlined text-sacred-finance text-sm">receipt_long</span>
+<span class="text-xs font-label text-on-surface">Q3 Invoices</span>
+</div>
+</div>
+<div class="absolute bottom-1/3 left-1/3 transform -translate-x-1/2 translate-y-1/2 z-10 group">
+<div class="liquid-node rounded-full px-4 py-2 flex items-center gap-2 hover:border-secondary transition-colors cursor-pointer">
+<span class="material-symbols-outlined text-tertiary text-sm">credit_card</span>
+<span class="text-xs font-label text-on-surface">Corporate Card Data</span>
+</div>
+</div>
+<div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-10 group">
+<div class="bg-primary/30 backdrop-blur-md border border-primary/50 rounded-full px-6 py-3 flex items-center gap-2 shadow-[0_0_30px_rgba(171,163,255,0.3)] inset-0">
+<span class="material-symbols-outlined text-white">account_tree</span>
+<span class="text-sm font-label font-semibold text-white drop-shadow-md">SaaS Subscriptions</span>
+</div>
+</div>
+<div class="absolute top-1/3 right-1/4 transform translate-x-1/2 -translate-y-1/2 z-10 group">
+<div class="liquid-node rounded-full px-4 py-2 flex items-center gap-2 hover:border-secondary transition-colors cursor-pointer">
+<span class="material-symbols-outlined text-secondary text-sm">group</span>
+<span class="text-xs font-label text-on-surface">Team Seats (Design)</span>
+</div>
+</div>
+</div>
+</section>
+<section>
+<h2 class="text-sm font-label uppercase tracking-widest text-on-surface-variant mb-6">Connected Insights</h2>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<!-- Insight Card 1 -->
+<div class="liquid-node p-6 rounded-xl cursor-pointer hover:bg-white/10 transition-colors group">
+<div class="flex items-start justify-between mb-4">
+<div class="liquid-node px-2 py-0.5 rounded border border-[#1D9E75]/30 text-[10px] uppercase text-[#1D9E75]">Finance</div>
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors text-sm">arrow_forward</span>
+</div>
+<h3 class="font-headline text-lg text-white mb-2 leading-tight drop-shadow-md">Redundant Project Management Tools</h3>
+<p class="text-xs text-on-surface-variant line-clamp-2">Marketing uses Asana, while Eng uses Jira. Consolidating could save $1,200/mo.</p>
+</div>
+<!-- Insight Card 2 -->
+<div class="liquid-node p-6 rounded-xl cursor-pointer hover:bg-white/10 transition-colors group">
+<div class="flex items-start justify-between mb-4">
+<div class="liquid-node px-2 py-0.5 rounded border border-[#1D9E75]/30 text-[10px] uppercase text-[#1D9E75]">Finance</div>
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors text-sm">arrow_forward</span>
+</div>
+<h3 class="font-headline text-lg text-white mb-2 leading-tight drop-shadow-md">Unused Figma Seats</h3>
+<p class="text-xs text-on-surface-variant line-clamp-2">12 seats have been inactive for over 90 days. Potential savings identified.</p>
+</div>
+</div>
+</section>
+</div>
+<!-- Sidebar (Metadata & Actions) -->
+<div class="flex flex-col gap-8 border-t lg:border-t-0 lg:border-l border-white/10 pt-8 lg:pt-0 lg:pl-10">
+<!-- Actions -->
+<div class="flex flex-col gap-3">
+<button class="w-full bg-primary/80 backdrop-blur-md border border-white/20 text-on-primary-container font-label font-semibold py-3 px-4 rounded-xl flex items-center justify-center gap-2 hover:bg-primary/90 transition-colors shadow-[0_8px_32px_rgba(171,163,255,0.3)]">
+<span class="material-symbols-outlined text-xl">chat_bubble</span>
+                        Ask COS about this
+                    </button>
+<div class="grid grid-cols-2 gap-3">
+<button class="liquid-node text-on-surface font-label py-2 px-4 rounded-xl flex items-center justify-center gap-2 hover:bg-white/10 transition-colors">
+<span class="material-symbols-outlined text-lg">push_pin</span>
+                            Pin
+                        </button>
+<button class="liquid-node text-on-surface font-label py-2 px-4 rounded-xl flex items-center justify-center gap-2 hover:bg-white/10 transition-colors">
+<span class="material-symbols-outlined text-lg">share</span>
+                            Share
+                        </button>
+</div>
+</div>
+<!-- Source Documents -->
+<section>
+<h2 class="text-sm font-label uppercase tracking-widest text-on-surface-variant mb-4">Source Documents</h2>
+<ul class="flex flex-col gap-2">
+<li class="liquid-node flex items-center gap-3 p-3 rounded-xl hover:bg-white/10 transition-colors cursor-pointer group">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-secondary text-xl drop-shadow-md">description</span>
+<div class="flex-1 overflow-hidden">
+<p class="text-sm text-white truncate drop-shadow-md">Q3_Vendor_Invoices_v2.pdf</p>
+<p class="text-xs text-on-surface-variant">Added Oct 12</p>
+</div>
+</li>
+<li class="liquid-node flex items-center gap-3 p-3 rounded-xl hover:bg-white/10 transition-colors cursor-pointer group">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-secondary text-xl drop-shadow-md">table_chart</span>
+<div class="flex-1 overflow-hidden">
+<p class="text-sm text-white truncate drop-shadow-md">Dept_Software_Spend_Export.csv</p>
+<p class="text-xs text-on-surface-variant">Added Oct 15</p>
+</div>
+</li>
+</ul>
+</section>
+<!-- Brain Stats Mini -->
+<section class="mt-auto pt-8">
+<div class="text-xs text-on-surface-variant font-label mb-2 flex justify-between">
+<span>Node Confidence Level</span>
+<span class="text-primary drop-shadow-md">92%</span>
+</div>
+<div class="h-1 liquid-node rounded-full overflow-hidden border-none shadow-inner">
+<div class="h-full bg-gradient-to-r from-primary to-secondary w-[92%] shadow-[0_0_10px_rgba(171,163,255,0.8)]"></div>
+</div>
+</section>
+</div>
+</div>
+</div>
+</body></html>

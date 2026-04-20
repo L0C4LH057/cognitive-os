@@ -1,0 +1,232 @@
+/* ============================================
+   Scroll Story — Owocni-Style Cinematic Sections
+   ============================================ */
+
+.scrollStory {
+  position: relative;
+  padding: 4rem 0;
+}
+
+/* ── Section header ── */
+.storyHeader {
+  text-align: center;
+  padding: 4rem 2rem 2rem;
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.storyEyebrow {
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--sys-primary);
+  margin-bottom: 1rem;
+  font-family: var(--font-label);
+  font-weight: 500;
+}
+
+.storyTitle {
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--sys-on-surface);
+  font-family: var(--font-headline);
+  letter-spacing: -0.025em;
+}
+
+.storyTitleAccent {
+  background: linear-gradient(135deg, var(--sys-primary), var(--sys-tertiary));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ── Individual story section ── */
+.storySection {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 4rem;
+  padding: 6rem 4rem;
+  max-width: 1280px;
+  margin: 0 auto;
+  min-height: 80vh;
+}
+
+.storySection.reversed {
+  direction: rtl;
+}
+
+.storySection.reversed > * {
+  direction: ltr;
+}
+
+/* ── Text column ── */
+.textCol {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  will-change: transform, opacity;
+}
+
+.eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-family: var(--font-label);
+  font-weight: 600;
+}
+
+.accentLine {
+  height: 2px;
+  border-radius: 1px;
+  max-width: 60px;
+  will-change: width;
+}
+
+.sectionHeading {
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--sys-on-surface);
+  font-family: var(--font-headline);
+  letter-spacing: -0.025em;
+}
+
+.headingLine {
+  display: block;
+}
+
+.sectionBody {
+  font-size: 1.0625rem;
+  color: var(--sys-on-surface-variant);
+  line-height: 1.8;
+  font-family: var(--font-body);
+  max-width: 500px;
+}
+
+/* ── Feature chips ── */
+.featureRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  margin-top: 0.5rem;
+}
+
+.featureChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.875rem;
+  border-radius: 9999px;
+  border: 1px solid var(--sys-outline-variant);
+  background: var(--glass-bg);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-size: 12px;
+  font-family: var(--font-label);
+  font-weight: 500;
+  color: var(--sys-on-surface-variant);
+  white-space: nowrap;
+  transition: border-color 0.3s ease, transform 0.3s ease;
+}
+
+.featureChip:hover {
+  border-color: var(--sys-primary);
+  transform: translateY(-1px);
+}
+
+/* ── Image column ── */
+.imageCol {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform, opacity;
+}
+
+.imageGlow {
+  position: absolute;
+  inset: -20%;
+  z-index: 0;
+  filter: blur(60px);
+  pointer-events: none;
+}
+
+.imageFrame {
+  position: relative;
+  z-index: 1;
+  border-radius: 24px;
+  overflow: hidden;
+  border: 0.5px solid var(--glass-border);
+  background: var(--glass-bg);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  box-shadow:
+    0 32px 64px rgba(0, 0, 0, 0.15),
+    0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.5s ease;
+}
+
+.imageFrame:hover {
+  transform: scale(1.02);
+  box-shadow:
+    0 40px 80px rgba(0, 0, 0, 0.2),
+    0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+
+/* ============================================
+   Mobile Responsive
+   ============================================ */
+
+@media (max-width: 900px) {
+  .storySection {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+    padding: 4rem 1.5rem;
+    min-height: auto;
+  }
+
+  .storySection.reversed {
+    direction: ltr;
+  }
+
+  /* On mobile, image always shows first for visual impact */
+  .imageCol {
+    order: -1;
+  }
+
+  .sectionHeading {
+    font-size: clamp(1.75rem, 6vw, 2.5rem);
+  }
+
+  .sectionBody {
+    font-size: 1rem;
+  }
+
+  .imageFrame {
+    border-radius: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .storySection {
+    padding: 3rem 1rem;
+  }
+
+  .featureRow {
+    gap: 0.5rem;
+  }
+
+  .featureChip {
+    font-size: 11px;
+    padding: 0.3rem 0.7rem;
+  }
+}

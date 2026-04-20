@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Ask COS - Premium Chat Interface</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary-container": "#0060a8",
+                        "tertiary-fixed": "#ff8eae",
+                        "on-background": "#e7e4f0",
+                        "primary-fixed": "#9c94fd",
+                        "surface-container-low": "#13121c",
+                        "secondary": "#5aa7fc",
+                        "secondary-fixed": "#b5d4ff",
+                        "inverse-on-surface": "#55545e",
+                        "on-tertiary-container": "#4c0021",
+                        "tertiary": "#ff89ac",
+                        "inverse-primary": "#5a51b5",
+                        "tertiary-dim": "#f9709b",
+                        "tertiary-fixed-dim": "#ff75a1",
+                        "tertiary-container": "#fc729e",
+                        "secondary-fixed-dim": "#9cc7ff",
+                        "on-primary-fixed": "#000000",
+                        "on-error-container": "#ffb2b9",
+                        "surface-dim": "#0d0d16",
+                        "on-surface-variant": "#acaab5",
+                        "on-tertiary-fixed-variant": "#760137",
+                        "on-secondary-fixed": "#003561",
+                        "surface-container-high": "#1f1f2a",
+                        "surface-tint": "#aba3ff",
+                        "on-secondary-container": "#f6f7ff",
+                        "surface-variant": "#252531",
+                        "surface-container-lowest": "#000000",
+                        "surface-container-highest": "#252531",
+                        "primary-dim": "#9991fa",
+                        "outline": "#76747f",
+                        "surface-container": "#191923",
+                        "background": "#0d0d16",
+                        "surface-bright": "#2b2b38",
+                        "on-secondary": "#002648",
+                        "on-primary-fixed-variant": "#25167f",
+                        "surface": "#0d0d16",
+                        "on-tertiary": "#62002d",
+                        "error": "#ff6e84",
+                        "on-tertiary-fixed": "#380017",
+                        "error-dim": "#d73357",
+                        "on-primary": "#281a82",
+                        "inverse-surface": "#fcf8ff",
+                        "on-primary-container": "#1b0477",
+                        "outline-variant": "#484751",
+                        "primary-container": "#9c94fd",
+                        "on-surface": "#e7e4f0",
+                        "error-container": "#a70138",
+                        "secondary-dim": "#54a1f6",
+                        "primary-fixed-dim": "#8f87ee",
+                        "on-error": "#490013",
+                        "primary": "#aba3ff",
+                        "on-secondary-fixed-variant": "#005291"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {},
+                    "fontFamily": {
+                        "headline": ["Plus Jakarta Sans"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    },
+                    animation: {
+                        'blob-1': 'blob 15s infinite alternate ease-in-out',
+                        'blob-2': 'blob 18s infinite alternate-reverse ease-in-out',
+                        'blob-3': 'blob 22s infinite alternate ease-in-out'
+                    },
+                    keyframes: {
+                        blob: {
+                            '0%': { transform: 'translate(0px, 0px) scale(1)' },
+                            '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
+                            '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
+                            '100%': { transform: 'translate(0px, 0px) scale(1)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .liquid-bg {
+            background-color: #050508;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            overflow: hidden;
+        }
+        
+        .blob {
+            position: absolute;
+            filter: blur(80px);
+            opacity: 0.5;
+            border-radius: 50%;
+        }
+
+        .blob-1 { top: -10%; left: -10%; width: 50vw; height: 50vw; background: radial-gradient(circle, #5a51b5 0%, transparent 70%); }
+        .blob-2 { bottom: -20%; right: -10%; width: 60vw; height: 60vw; background: radial-gradient(circle, #003561 0%, transparent 70%); }
+        .blob-3 { top: 30%; left: 40%; width: 40vw; height: 40vw; background: radial-gradient(circle, #4c0021 0%, transparent 70%); }
+
+        .glass-panel {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.01) 100%);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3), inset 0 1px 0 0 rgba(255,255,255,0.1);
+        }
+        
+        .glass-header {
+            background: linear-gradient(180deg, rgba(8, 8, 16, 0.6) 0%, rgba(8, 8, 16, 0.2) 100%);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: inset 0 -1px 0 0 rgba(255,255,255,0.05);
+        }
+
+        .sacred-goals { color: #9c94fd; background: rgba(156, 148, 253, 0.1); border: 1px solid rgba(156, 148, 253, 0.2); }
+        .sacred-projects { color: #ff89ac; background: rgba(255, 137, 172, 0.1); border: 1px solid rgba(255, 137, 172, 0.2); }
+        .sacred-knowledge { color: #5aa7fc; background: rgba(90, 167, 252, 0.1); border: 1px solid rgba(90, 167, 252, 0.2); }
+    </style>
+</head>
+<body class="font-body antialiased min-h-screen flex relative text-[#e7e4f0] bg-transparent">
+<!-- Liquid Background -->
+<div class="liquid-bg">
+<div class="blob blob-1 animate-blob-1"></div>
+<div class="blob blob-2 animate-blob-2"></div>
+<div class="blob blob-3 animate-blob-3"></div>
+</div>
+<!-- TopNavBar Component -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-6 h-16 glass-header">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-2xl" data-icon="psychology">psychology</span>
+<span class="text-2xl font-bold tracking-tighter text-primary font-headline drop-shadow-[0_0_8px_rgba(171,163,255,0.3)]">COS</span>
+</div>
+<div class="flex items-center gap-4">
+<span class="text-xs text-on-surface-variant font-label tracking-wider uppercase">847 nodes</span>
+<button class="text-on-surface-variant hover:text-white transition-colors duration-300">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+</div>
+</header>
+<!-- Layout Wrapper -->
+<div class="flex pt-16 h-screen w-full overflow-hidden" id="layout-wrapper">
+<!-- NavigationDrawer Component (Hidden on mobile, visible md+) -->
+<nav class="hidden md:flex flex-col py-8 gap-4 w-80 glass-panel border-r border-t-0 border-b-0 border-l-0 border-white/10 z-40 relative h-full flex-shrink-0">
+<div class="px-6 mb-6 relative z-10">
+<h2 class="text-primary font-black tracking-widest text-lg font-headline drop-shadow-sm">Node Intelligence</h2>
+<p class="text-xs text-on-surface-variant mt-1">Obsidian Oracle Analysis</p>
+</div>
+<div class="flex flex-col gap-2 relative z-10">
+<a class="text-on-surface hover:bg-white/5 transition-all hover:pl-6 py-3 px-6 flex items-center gap-4 relative overflow-hidden group" href="#">
+<div class="absolute inset-0 bg-gradient-to-r from-primary/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+<span class="material-symbols-outlined text-primary-dim" data-icon="target">target</span>
+<span class="font-light font-headline tracking-wide">Goals</span>
+</a>
+<a class="text-on-surface-variant hover:text-on-surface hover:bg-white/5 transition-all hover:pl-6 py-3 px-6 flex items-center gap-4 group relative" href="#">
+<div class="absolute inset-0 bg-gradient-to-r from-secondary/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+<span class="material-symbols-outlined group-hover:text-secondary-dim transition-colors" data-icon="payments">payments</span>
+<span class="font-light font-headline tracking-wide">Finance</span>
+</a>
+<a class="text-on-surface-variant hover:text-on-surface hover:bg-white/5 transition-all hover:pl-6 py-3 px-6 flex items-center gap-4 group relative" href="#">
+<div class="absolute inset-0 bg-gradient-to-r from-tertiary/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+<span class="material-symbols-outlined group-hover:text-tertiary transition-colors" data-icon="inventory_2">inventory_2</span>
+<span class="font-light font-headline tracking-wide">Projects</span>
+</a>
+<a class="text-on-surface-variant hover:text-on-surface hover:bg-white/5 transition-all hover:pl-6 py-3 px-6 flex items-center gap-4 group relative" href="#">
+<div class="absolute inset-0 bg-gradient-to-r from-primary/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+<span class="material-symbols-outlined group-hover:text-primary transition-colors" data-icon="groups">groups</span>
+<span class="font-light font-headline tracking-wide">People</span>
+</a>
+<a class="text-on-surface-variant hover:text-on-surface hover:bg-white/5 transition-all hover:pl-6 py-3 px-6 flex items-center gap-4 group relative" href="#">
+<div class="absolute inset-0 bg-gradient-to-r from-secondary/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+<span class="material-symbols-outlined group-hover:text-secondary transition-colors" data-icon="person_pin">person_pin</span>
+<span class="font-light font-headline tracking-wide">Personal</span>
+</a>
+<a class="text-on-surface-variant hover:text-on-surface hover:bg-white/5 transition-all hover:pl-6 py-3 px-6 flex items-center gap-4 group relative" href="#">
+<div class="absolute inset-0 bg-gradient-to-r from-tertiary/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+<span class="material-symbols-outlined group-hover:text-tertiary transition-colors" data-icon="menu_book">menu_book</span>
+<span class="font-light font-headline tracking-wide">Knowledge</span>
+</a>
+</div>
+</nav>
+<!-- Main Content Canvas -->
+<main class="flex-1 w-full relative flex flex-col justify-end overflow-y-auto px-4 md:px-8 pb-32">
+<div class="max-w-4xl mx-auto w-full flex flex-col justify-end pb-8 min-h-full">
+<!-- Header / Context Indicator -->
+<div class="flex flex-col items-center mb-12 text-center opacity-90 mt-12">
+<h1 class="font-headline text-3xl font-bold tracking-tight text-on-surface mb-4 drop-shadow-md">Ask COS</h1>
+<div class="flex items-center gap-2 glass-panel px-4 py-1.5 rounded-full">
+<div class="w-2 h-2 rounded-full bg-primary shadow-[0_0_8px_var(--tw-colors-primary)]"></div>
+<div class="w-2 h-2 rounded-full bg-tertiary shadow-[0_0_8px_var(--tw-colors-tertiary)]"></div>
+<div class="w-2 h-2 rounded-full bg-secondary shadow-[0_0_8px_var(--tw-colors-secondary)]"></div>
+<span class="text-xs text-on-surface-variant ml-2 font-medium">Powered by your 847 nodes</span>
+</div>
+</div>
+<!-- Chat Stream -->
+<div class="flex flex-col gap-8 w-full">
+<!-- User Message -->
+<div class="flex justify-end w-full">
+<div class="glass-panel px-6 py-4 rounded-t-2xl rounded-bl-2xl rounded-br-sm max-w-lg shadow-[0_8px_32px_rgba(0,0,0,0.2)] border-r-primary/30 border-r-2 relative overflow-hidden">
+<div class="absolute inset-0 bg-gradient-to-bl from-primary/5 to-transparent pointer-events-none"></div>
+<p class="text-on-surface font-body text-sm leading-relaxed relative z-10">How am I doing on my goals?</p>
+</div>
+</div>
+<!-- COS Message -->
+<div class="flex justify-start w-full">
+<div class="glass-panel px-6 py-6 rounded-t-2xl rounded-br-2xl rounded-bl-sm max-w-2xl relative shadow-[0_12px_40px_rgba(0,0,0,0.3)] border-l-tertiary/30 border-l-2">
+<div class="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent pointer-events-none rounded-t-2xl rounded-br-2xl rounded-bl-sm"></div>
+<div class="absolute -left-4 -top-4 w-10 h-10 rounded-full glass-panel flex items-center justify-center border border-white/20 shadow-lg">
+<span class="material-symbols-outlined text-primary text-base drop-shadow-[0_0_5px_rgba(171,163,255,0.5)]" data-icon="psychology">psychology</span>
+</div>
+<p class="text-on-surface font-body text-sm leading-relaxed mb-6 relative z-10">
+                        You have high momentum in <span class="text-tertiary font-medium drop-shadow-sm">Projects</span>, but <span class="text-primary font-medium drop-shadow-sm">Goals</span> show slight tension based on recent node activity. Your primary objectives are well-defined, yet actionable steps remain unlinked.
+                    </p>
+<!-- Contextual Insights -->
+<div class="flex flex-wrap gap-3 mb-4 relative z-10">
+<div class="sacred-goals px-3 py-1.5 rounded-full flex items-center gap-2 text-xs font-medium backdrop-blur-md">
+<span class="material-symbols-outlined text-[14px]" data-icon="target">target</span>
+                            Goals
+                        </div>
+<div class="sacred-projects px-3 py-1.5 rounded-full flex items-center gap-2 text-xs font-medium backdrop-blur-md">
+<span class="material-symbols-outlined text-[14px]" data-icon="inventory_2">inventory_2</span>
+                            Projects
+                        </div>
+</div>
+<!-- Inline Chips -->
+<div class="mt-4 pt-4 border-t border-white/10 relative z-10">
+<a class="inline-flex items-center gap-2 glass-panel hover:bg-white/10 transition-all px-3 py-1.5 rounded-md text-xs text-on-surface-variant hover:text-primary group" href="#">
+<span>Q3 Strategy · Goals</span>
+<span class="material-symbols-outlined text-[12px] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" data-icon="north_east">north_east</span>
+</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+<!-- Floating Input Area -->
+<div class="fixed bottom-20 md:bottom-6 left-0 md:left-80 right-0 z-40 px-4 flex justify-center pointer-events-none">
+<div class="w-full max-w-3xl pointer-events-auto flex flex-col items-center">
+<!-- Suggestions -->
+<div class="flex gap-3 mb-4 overflow-x-auto pb-2 scrollbar-hide px-2 w-full justify-start md:justify-center">
+<button class="whitespace-nowrap glass-panel px-5 py-2.5 rounded-full text-xs font-medium text-on-surface-variant hover:text-on-surface hover:border-white/20 transition-all shadow-lg hover:shadow-xl">
+                What patterns appear in my life?
+            </button>
+<button class="whitespace-nowrap glass-panel px-5 py-2.5 rounded-full text-xs font-medium text-on-surface-variant hover:text-on-surface hover:border-white/20 transition-all shadow-lg hover:shadow-xl">
+                Who relates to my current projects?
+            </button>
+</div>
+<!-- Input Box -->
+<div class="glass-panel w-full rounded-full p-2 flex items-center gap-2 shadow-[0_15px_50px_rgba(0,0,0,0.5)] border border-white/20">
+<button class="p-3 text-on-surface-variant hover:text-primary transition-colors rounded-full hover:bg-white/10">
+<span class="material-symbols-outlined" data-icon="attach_file">attach_file</span>
+</button>
+<input class="flex-1 bg-transparent border-none text-sm focus:ring-0 text-on-surface placeholder-on-surface-variant/60 px-2 font-body" placeholder="Ask the Oracle..." type="text"/>
+<button class="p-3 text-on-surface-variant hover:text-secondary transition-colors rounded-full hover:bg-white/10">
+<span class="material-symbols-outlined" data-icon="mic">mic</span>
+</button>
+<button class="p-3 bg-gradient-to-br from-primary to-inverse-primary text-black rounded-full hover:opacity-90 transition-all shadow-[0_0_20px_rgba(171,163,255,0.5)] transform hover:scale-105">
+<span class="material-symbols-outlined" data-icon="send" data-weight="fill">send</span>
+</button>
+</div>
+</div>
+</div>
+<!-- BottomNavBar Component (Visible on mobile, hidden md+) -->
+<nav class="md:hidden fixed bottom-0 w-full z-50 flex justify-around items-center px-4 h-20 pb-safe glass-header rounded-t-3xl border-t border-white/10 shadow-[0_-10px_40px_rgba(0,0,0,0.4)]">
+<a class="flex flex-col items-center justify-center text-on-surface-variant opacity-70 hover:opacity-100 hover:text-secondary transition-all duration-300 gap-1" href="#">
+<span class="material-symbols-outlined" data-icon="home">home</span>
+<span class="font-label text-[10px] uppercase tracking-widest">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant opacity-70 hover:opacity-100 hover:text-secondary transition-all duration-300 gap-1" href="#">
+<span class="material-symbols-outlined" data-icon="psychology">psychology</span>
+<span class="font-label text-[10px] uppercase tracking-widest">Brain</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant opacity-70 hover:opacity-100 hover:text-secondary transition-all duration-300 gap-1" href="#">
+<span class="material-symbols-outlined text-3xl" data-icon="add_circle">add_circle</span>
+</a>
+<a class="flex flex-col items-center justify-center text-primary scale-110 drop-shadow-[0_0_10px_rgba(171,163,255,0.5)] transition-all duration-300 gap-1" href="#">
+<span class="material-symbols-outlined" data-icon="chat_bubble" data-weight="fill">chat_bubble</span>
+<span class="font-label text-[10px] uppercase tracking-widest font-bold">Ask</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant opacity-70 hover:opacity-100 hover:text-secondary transition-all duration-300 gap-1" href="#">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+<span class="font-label text-[10px] uppercase tracking-widest">Profile</span>
+</a>
+</nav>
+</body></html>
