@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { InsightCard } from '@/components/ui/InsightCard';
 import { BrainStatsBar } from '@/components/ui/BrainStatsBar';
@@ -7,6 +8,7 @@ import { MaterialIcon } from '@/components/ui/MaterialIcon';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { DomainBadge } from '@/components/ui/DomainBadge';
 import { SACRED_DOMAINS, type DomainKey } from '@/lib/constants';
+import { ApiClient } from '@/lib/api';
 import Link from 'next/link';
 import { useInsights, useGraphStats } from '@/hooks/use-intelligence';
 
@@ -20,6 +22,11 @@ function InsightSkeleton() {
 export default function HomePage() {
   const { insights, loading: insightsLoading } = useInsights();
   const { stats, loading: statsLoading } = useGraphStats();
+  const [digest, setDigest] = useState<{ headline: string; summary: string; new_nodes: number; new_tunnels: number; kappa: number } | null>(null);
+
+  useEffect(() => {
+    ApiClient.getWeeklyDigest().then(setDigest).catch(() => {});
+  }, []);
 
   return (
     <div className="max-w-7xl mx-auto">
@@ -62,11 +69,11 @@ export default function HomePage() {
                 </div>
 
                 <h2 className="font-headline text-2xl md:text-3xl font-bold text-on-surface tracking-tight mb-4 max-w-2xl">
-                  Knowledge synthesis accelerated. 32 new connections formed across 4 domains.
+                  {digest ? digest.headline : 'Compiling your live cognitive state...'}
                 </h2>
 
                 <p className="font-body text-sm text-on-surface-variant/80 mb-8 max-w-xl leading-relaxed">
-                  Your most active domain was <span className="text-domain-knowledge font-medium">Knowledge</span>, with a 24% increase in semantic density. Finance runway extended by 4.2 months.
+                  {digest ? digest.summary : 'Upload documents or notes to grow your graph, discover cross-domain tunnels, and populate your Life Mirror.'}
                 </p>
 
                 <div className="flex flex-wrap gap-3">

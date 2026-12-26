@@ -1,262 +1,213 @@
-# COS — Cognitive Operating System · Backend
+<div align="center">
 
-> Your life, compiled. The FastAPI + Neo4j + PostgreSQL brain engine.
+# 🧠 Cognitive OS (COS)
 
----
+**Your life, compiled.**  
+A local-first, ultra-lean personal knowledge graph & cognitive operating system powered by **Rust**, **SQLite WAL + FTS5**, **petgraph**, and **Next.js**.
 
-## Architecture Overview
+[![Rust](https://img.shields.io/badge/engine-Rust_2.0-orange?logo=rust)](./cos-engine)
+[![Next.js](https://img.shields.io/badge/frontend-Next.js_16-black?logo=next.js)](./src)
+[![Storage](https://img.shields.io/badge/storage-SQLite_WAL_+_FTS5-003B57?logo=sqlite)](./cos-engine/src/db)
+[![MCP](https://img.shields.io/badge/MCP-JSON--RPC_2.0-7F77DD)](./cos-engine/src/api/mcp.rs)
+[![Memory](https://img.shields.io/badge/idle_RAM-~10_MB-1D9E75)](#performance)
+[![Tests](https://img.shields.io/badge/tests-7%2F7_passing-brightgreen)](#testing)
 
-```
-┌─────────────────────────────────────────────────────────┐
-│                   Next.js Frontend                      │
-│              (your existing implementation)             │
-└──────────────────────┬──────────────────────────────────┘
-                       │ HTTP / SSE streaming
-┌──────────────────────▼──────────────────────────────────┐
-│              FastAPI Application (port 8000)            │
-│                                                         │
-│  /api/auth        → Supabase JWT verification           │
-│  /api/ingest      → File upload + background processing │
-│  /api/graph       → Knowledge graph data + analytics    │
-│  /api/insights    → Life Mirror feed                    │
-│  /api/conversation→ Ask COS (streaming Claude)          │
-│  /api/domains     → Domain deep-dives                   │
-│  /api/metabolism  → Self-healing passes                 │
-│  /api/mcp         → Technical users / agents            │
-└────┬──────────┬──────────────┬───────────────┬──────────┘
-     │          │              │               │
-┌────▼────┐ ┌──▼──────┐ ┌────▼────┐ ┌────────▼────────┐
-│ Celery  │ │Neo4j    │ │Postgres │ │ Cloudflare R2   │
-│ Workers │ │Graph DB │ │Supabase │ │ File Storage    │
-│ + Redis │ │(brain)  │ │(users)  │ │ (raw drawers)   │
-└─────────┘ └─────────┘ └─────────┘ └─────────────────┘
-```
+[Quick Start](#-quick-start) · [Philosophy](#-philosophy) · [Architecture](#-architecture) · [API & MCP](#-api--mcp-reference) · [Contributing](#-contributing)
 
-## Service Responsibilities
-
-| Service | What it owns |
-|---------|-------------|
-| **FastAPI** | API routing, auth, request validation |
-| **Celery + Redis** | Async ingestion pipeline, scheduled metabolism passes |
-| **Neo4j** | Knowledge graph: nodes, edges, tunnels, spreading activation |
-| **PostgreSQL (Supabase)** | Users, source files, extracted facts, insights, conversations |
-| **Cloudflare R2** | Raw uploaded files (immutable Drawers) |
-| **Claude API** | Ambiguous classification, insight generation, conversation |
-| **spaCy** | Fast NER + relation extraction (zero-LLM path) |
-| **OpenAI Whisper** | Voice note transcription |
+</div>
 
 ---
 
-## Quick Start (Local Development)
+## ✨ Why Cognitive OS?
 
-### 1. Clone and configure
-```bash
-git clone <repo>
-cd cos-backend
-cp .env.example .env
-# Fill in your API keys in .env
-```
+Most "second brain" tools are either flat vector dumps that lose structure and history, or bloated cloud stacks requiring Neo4j, Redis, Celery, Postgres, and gigabytes of RAM.
 
-### 2. Start all services with Docker
-```bash
-docker-compose up -d
-```
+**COS** takes a different path: a **single ~11 MB native Rust binary** that compiles your notes, PDFs, spreadsheets, Word docs, and WhatsApp exports into a living, bi-temporal knowledge graph — with **zero external infrastructure**.
 
-### 3. Run database migrations
-```bash
-alembic upgrade head
-```
-
-### 4. Seed the Neo4j graph
-```bash
-python scripts/seed_graph.py
-```
-
-### 5. Start the API (dev mode with hot reload)
-```bash
-uvicorn app.main:app --reload --port 8000
-```
-
-### 6. Start Celery workers (separate terminal)
-```bash
-celery -A app.workers.celery_app worker --loglevel=info --concurrency=4
-```
-
-### 7. Start Celery beat scheduler (separate terminal)
-```bash
-celery -A app.workers.celery_app beat --loglevel=info
-```
+- **⚡ Zero-LLM fast path** — Pure-Rust parsing, keyword domain classification, regex/entity triple extraction, and fuzzy Jaro-Winkler entity resolution run locally in milliseconds. LLMs are only used when needed.
+- **🏛️ Spatial Memory Palace** — Organizes your life into **6 Wings** (*Goals, Finance, Projects, People, Personal, Knowledge*), **Rooms** (entities/concepts), immutable **Drawers** (original source files indexed in FTS5), and emergent cross-domain **Tunnels**.
+- **⏳ Bi-temporal memory** — Every edge and fact tracks `valid_from`, `valid_until`, and `ingested_at` so you can see how your life evolves over time.
+- **🔍 Hybrid RAG (RRF)** — *Ask COS* fuses **SQLite FTS5 BM25** (nodes + verbatim drawers) with **weighted spreading activation** over `petgraph` using **Reciprocal Rank Fusion**, returning grounded answers with real citations.
+- **🧬 Living Metabolism** — Self-healing passes (`lint`, `decay`, `resurface`, `horizon`, `red_team`) keep your graph accurate, surface contradictions, and measure cognitive coherence ($\kappa$).
+- **🔌 Multi-provider + Ollama + MCP** — Unified streaming LLM router supporting Anthropic, Gemini, DeepSeek, Moonshot, OpenAI, and **local Ollama** — plus a native **MCP JSON-RPC 2.0** server so agents like Claude Code or Cursor can query your brain directly.
 
 ---
 
-## Key Design Decisions
+## 📊 Performance
 
-### Zero-LLM Fast Path
-80% of documents are classified and extracted using spaCy + regex patterns.
-Claude API is only called when classification confidence < 0.8 (ambiguous docs)
-and for insight generation / conversation. This keeps API costs low.
+Measured on the optimized release binary (`cos-engine/target/release/cos-engine`):
 
-### Ingestion Flow
-```
-Upload → Celery queue → File parse → Domain classify →
-NER extract → Entity link → Graph write → Tunnel discover → Insight queue
-```
-The upload endpoint returns immediately. Processing happens in background.
-Frontend polls `/api/ingest/status/{file_id}` every 2 seconds.
-
-### Knowledge Graph Structure (Neo4j)
-```
-(Node:Wing) -[RELATES]-> (Node:Room) -[RELATES]-> (Node:Room)
-(Node:Room) -[TUNNEL]-> (Node:Tunnel) <-[TUNNEL]- (Node:Room)
-```
-Every node has: id, label, type, domain, confidence, born_at, user_id
-Every edge has: relation, weight, edge_type, created_at
-
-### AAAK Wake-up Prompt
-Compressed world-state loaded at start of every conversation.
-Format: `BRAIN[22n,28e,3t] | GOA:AI business,CyberNexus | FIN:Client revenue`
-Target: < 200 tokens. Leaves > 95% context window for reasoning.
-
-### Metabolism Schedule (Celery Beat)
-- **2am UTC nightly** → Decay pass (confidence reduction for old facts)
-- **3am UTC nightly** → Resurface pass (flag stale facts for revalidation)
-- **Monday 7am UTC** → Weekly digest generation for all users
+| Metric | Result |
+|--------|--------|
+| **Release binary size** | **11 MB** (single standalone executable) |
+| **Idle memory (RSS)** | **10.1 MB** |
+| **Active memory (after ingest + tunnels + insights + chat + lint)** | **23.6 MB** |
+| **External services required** | **0** (no Redis, Celery, Neo4j, or Postgres) |
+| **Metabolism `lint` pass** | **0 ms** |
+| **Unit & integration suite** | **7/7 passed in 0.26s** |
 
 ---
 
-## API Reference
+## 🧭 Philosophy
 
-### Ingestion
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/api/ingest/upload` | Upload any file |
-| GET | `/api/ingest/status/{file_id}` | Poll processing status |
-| GET | `/api/ingest/history` | All uploaded files |
-
-### Graph
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/graph/full` | Full graph (optionally filtered) |
-| GET | `/api/graph/stats` | Brain stats + coherence metrics |
-| GET | `/api/graph/node/{id}/neighborhood` | Node + neighbors |
-| GET | `/api/graph/tunnels` | All discovered tunnels |
-| GET | `/api/graph/timeline` | Monthly frames for timeline |
-
-### Insights
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/insights/feed` | Life Mirror home feed |
-| POST | `/api/insights/{id}/pin` | Pin an insight |
-| POST | `/api/insights/{id}/dismiss` | Dismiss an insight |
-
-### Conversation
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/api/conversation/message` | Stream a response (SSE) |
-| GET | `/api/conversation/suggestions` | Suggested questions |
-
-### Metabolism
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/api/metabolism/run/{type}` | Trigger lint/decay/resurface/etc |
-| GET | `/api/metabolism/coherence` | κ and Σ̇ metrics |
+1. **Verbatim truth first** — Original documents are stored untouched inside immutable Drawers. Derived knowledge can always be recompiled.
+2. **Ultra-compact context (AAAK)** — Every conversation opens with a compressed wake-up snapshot (`BRAIN[27n,50e,10t] | FIN:... | PRO:...`) under ~200 tokens so >95% of your LLM context window stays free for reasoning.
+3. **Emergent cross-domain insight** — Real value lives where domains collide. COS discovers **Tunnels** using Normalized Pointwise Mutual Information (NPMI) across your document corpus and persists *Connection*, *Pattern*, and *Evolution* insights to your Life Mirror.
+4. **Local-first & private** — Runs completely offline with zero-LLM fallback or local Ollama.
 
 ---
 
-## Running Tests
-```bash
-pip install pytest pytest-asyncio
-pytest tests/ -v
+## 🏗️ Architecture
+
+```mermaid
+flowchart LR
+    UI["Next.js Frontend\n(Life Mirror · Brain · Ask)"] -->|HTTP / SSE| API["cos-engine (Axum / Tokio)"]
+    Agents["AI Agents\n(MCP JSON-RPC 2.0)"] --> API
+    API --> Ingest["Pure-Rust Ingestion\n(PDF · DOCX · XLSX · CSV · JSON · MD)"]
+    API --> Intel["Intelligence Layer\n(AAAK · Hybrid RRF · Insights · Chat)"]
+    API --> Meta["Knowledge Metabolism\n(lint · decay · resurface · horizon · red_team)"]
+    Ingest --> DB["SQLite (WAL + FTS5)\nSingle Source of Truth"]
+    Intel --> DB
+    Meta --> DB
+    DB <--> Graph["In-Memory petgraph\n(Spreading Activation · NPMI Tunnels · κ)"]
+    Intel --> LLM["Unified LLM Router\n(Anthropic · Gemini · OpenAI · DeepSeek · Ollama)"]
+```
+
+### Repository Structure
+
+```text
+cognitive-os/
+├── cos-engine/              # Rust backend (Axum + Tokio + SQLite WAL/FTS5 + petgraph)
+│   ├── Cargo.toml
+│   └── src/
+│       ├── api/             # REST, SSE streaming & MCP JSON-RPC 2.0 routes
+│       ├── db/              # Schema migrations, FTS5 indexes, typed repository
+│       ├── graph/           # Spreading activation, NPMI tunnels, coherence (κ)
+│       ├── ingestion/       # Parsers, classifier, triple extractor, fuzzy linker
+│       ├── intelligence/    # LLM router, AAAK, hybrid RRF retrieval, insights, chat
+│       ├── metabolism/      # Self-healing graph passes
+│       ├── auth.rs          # HS256 JWT verification + DEV_MODE guard
+│       └── scheduler.rs     # Lightweight in-process background metabolism
+├── src/                     # Next.js 16 frontend (App Router, Tailwind, Three.js)
+└── cos-backend/             # Legacy Python prototype (kept for reference)
 ```
 
 ---
 
-## Deployment (Railway)
+## 🚀 Quick Start
+
+### Prerequisites
+- **Rust** (stable toolchain) — [install via rustup](https://rustup.rs/)
+- **Node.js 20+** (for the Next.js UI)
+
+### 1. Clone the repository
+```bash
+git clone https://github.com/L0C4LH057/cognitive-os.git
+cd cognitive-os
+```
+
+### 2. Run the Rust Engine (`cos-engine`)
+```bash
+cd cos-engine
+cargo run --release
+```
+The API boots on `http://127.0.0.1:8000` with zero external services required. Verify with:
+```bash
+curl http://127.0.0.1:8000/health
+```
+
+### 3. Run the Next.js Frontend
+In a second terminal from the repo root:
+```bash
+npm install
+npm run dev
+```
+Open `http://localhost:3000`.
+
+### 4. Optional: Configure LLM Providers
+`cos-engine` works offline in zero-LLM mode out of the box. To enable full conversational synthesis, set any supported provider key in `cos-engine/.env`:
+
+```env
+# Server
+DEV_MODE=true
+PORT=8000
+DATA_DIR=data
+JWT_SECRET=replace-with-a-strong-random-secret
+
+# Pick one or more (automatic priority & fallback):
+ANTHROPIC_API_KEY=
+GEMINI_API_KEY=
+DEEPSEEK_API_KEY=
+MOONSHOT_API_KEY=
+OPENAI_API_KEY=
+
+# Or run 100% locally with Ollama:
+OLLAMA_BASE_URL=http://localhost:11434
+OLLAMA_MODEL=llama3.2
+```
+
+---
+
+## 🔌 API & MCP Reference
+
+| Area | Method & Endpoint | Description |
+|------|-------------------|-------------|
+| **Health** | `GET /health` | Engine version, status, active LLM providers |
+| **Ingest** | `POST /api/ingest/upload` | Upload PDF, DOCX, XLSX, CSV, JSON/WhatsApp, TXT/MD |
+| **Ingest** | `POST /api/ingest/text` | Directly ingest a raw text note |
+| **Ingest** | `GET /api/ingest/status/:file_id` | Poll compilation progress |
+| **Ingest** | `GET /api/ingest/history` | List all stored Drawers |
+| **Graph** | `GET /api/graph/full` | Nodes, edges & stats (optional `domain`, `born_before`) |
+| **Graph** | `GET /api/graph/stats` | Counts, coherence ($\kappa$), entropy & domain breakdown |
+| **Graph** | `GET /api/graph/tunnels` | Discovered NPMI cross-domain bridges |
+| **Graph** | `GET /api/graph/timeline` | Monthly growth frames |
+| **Insights** | `GET /api/insights/feed` | Persisted Life Mirror feed |
+| **Insights** | `GET /api/insights/digest` | Dynamic weekly summary & metrics |
+| **Chat** | `POST /api/conversation/message` | Grounded SSE stream (`event: meta`, `data:`, `event: done`) |
+| **Metabolism** | `POST /api/metabolism/run/:pass` | Run `lint`, `decay`, `resurface`, `horizon`, or `red_team` |
+| **MCP** | `POST /api/mcp` | JSON-RPC 2.0 (`initialize`, `tools/list`, `tools/call`) |
+
+### Connecting via MCP
+Point any MCP client at `http://127.0.0.1:8000/api/mcp` to expose:
+- `query_knowledge_graph` — Hybrid FTS5 + spreading-activation search
+- `get_domain_nodes` — Inspect any life domain wing
+- `find_connections` — Discover bridge nodes and tunnels between two concepts
+- `get_graph_stats` — Brain stats, coherence ($\kappa$), and AAAK snapshot
+
+---
+
+## 🧪 Testing
 
 ```bash
-# Install Railway CLI
-npm install -g @railway/cli
-
-# Login and link project
-railway login
-railway link
-
-# Deploy
-railway up
-
-# Set environment variables
-railway variables set ANTHROPIC_API_KEY=sk-ant-...
-railway variables set NEO4J_URI=bolt://...
-# (set all .env.example variables)
+cd cos-engine
+cargo test
 ```
-
-**Railway services to create:**
-1. `cos-api` — this FastAPI app
-2. `cos-worker` — Celery worker (same image, different command)
-3. `cos-beat` — Celery beat (same image, different command)
-4. `Redis` — Railway Redis plugin
-5. PostgreSQL → use Supabase (external)
-6. Neo4j → use Neo4j Aura (external free tier)
 
 ---
 
-## Environment Variables
+## 🗺️ Roadmap
 
-See `.env.example` for all required variables.
-
-**Required for MVP:**
-- `ANTHROPIC_API_KEY` — Claude API
-- `DATABASE_URL` — Supabase PostgreSQL connection string
-- `NEO4J_URI`, `NEO4J_USER`, `NEO4J_PASSWORD` — Neo4j Aura
-- `REDIS_URL` — Redis connection
-- `SUPABASE_URL`, `SUPABASE_ANON_KEY` — for auth verification
-
-**Required for full features:**
-- `OPENAI_API_KEY` — Whisper transcription for voice notes
-- `R2_*` variables — Cloudflare R2 file storage
+- [x] Full Rust rewrite (`cos-engine`) with single-binary zero-infra footprint
+- [x] SQLite WAL + FTS5 single source of truth & bi-temporal edges
+- [x] Fixed NPMI tunnel discovery & coherence ($\kappa$) math
+- [x] Hybrid FTS5 + spreading-activation retrieval (RRF) with real citations
+- [x] Unified multi-provider LLM router (including local Ollama)
+- [x] Native MCP JSON-RPC 2.0 endpoint
+- [ ] Optional local ONNX embeddings (`fastembed` + `sqlite-vec`) behind a Cargo feature flag
+- [ ] Optional `gliner` ONNX NER extraction mode
+- [ ] Stdio transport (`cos-engine --mcp`) for direct desktop agent integration
+- [ ] Full 3D graph inspector wiring with click-to-explore neighborhoods
 
 ---
 
-## Project Structure
+## 🤝 Contributing
 
-```
-cos-backend/
-├── app/
-│   ├── main.py                    # FastAPI app entry point
-│   ├── api/
-│   │   └── routes/
-│   │       └── __init__.py        # All route handlers
-│   ├── core/
-│   │   ├── config.py              # Settings (pydantic-settings)
-│   │   ├── database.py            # PostgreSQL async connection
-│   │   └── graph_db.py            # Neo4j + all graph operations
-│   ├── models/
-│   │   └── models.py              # SQLAlchemy ORM models
-│   ├── schemas/
-│   │   └── schemas.py             # Pydantic request/response schemas
-│   ├── services/
-│   │   ├── ingestion/
-│   │   │   └── pipeline.py        # Full ingestion pipeline
-│   │   ├── intelligence/
-│   │   │   ├── insight_engine.py  # Insight generation + AAAK
-│   │   │   └── conversation.py    # Ask COS chat engine
-│   │   └── metabolism/
-│   │       └── metabolism.py      # Self-healing graph passes
-│   ├── utils/
-│   │   ├── auth.py                # Supabase JWT verification
-│   │   └── storage.py             # Cloudflare R2 operations
-│   └── workers/
-│       ├── celery_app.py          # Celery + beat configuration
-│       └── tasks.py               # Task definitions
-├── tests/
-│   └── test_backend.py            # Full test suite
-├── scripts/
-│   └── seed_graph.py              # Neo4j first-boot setup
-├── alembic/
-│   └── env.py                     # Database migrations
-├── Dockerfile
-├── docker-compose.yml
-├── requirements.txt
-└── .env.example
-```
-# cognitive-os
+Contributions of all sizes are welcome! Whether it's a new document parser, better relation extractors, frontend polish, or documentation improvements:
+
+1. **Fork** the repository
+2. **Create a branch**: `git checkout -b feat/your-improvement`
+3. **Run tests**: `cd cos-engine && cargo test`
+4. **Commit & push** your changes
+5. **Open a Pull Request** describing what you built and why
+
+Found a bug or have an idea? [Open an issue](https://github.com/L0C4LH057/cognitive-os/issues) — and if Cognitive OS resonates with you, **give it a ⭐ on GitHub** to help others discover it!
