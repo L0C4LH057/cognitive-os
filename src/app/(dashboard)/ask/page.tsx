@@ -6,6 +6,7 @@ import { DomainBadge } from '@/components/ui/DomainBadge';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { MaterialIcon } from '@/components/ui/MaterialIcon';
 import { ApiClient } from '@/lib/api';
+import { useGraphStats } from '@/hooks/use-intelligence';
 import type { DomainKey } from '@/lib/constants';
 
 interface Message {
@@ -21,26 +22,8 @@ const INITIAL_MESSAGES: Message[] = [
   {
     id: '1',
     role: 'cos',
-    content: 'Good evening, Oracle. I\'ve been processing your recent inputs. What would you like to explore?',
-    timestamp: '18:30',
-  },
-  {
-    id: '2',
-    role: 'user',
-    content: 'How is my project Alpha doing relative to the Q4 goals?',
-    timestamp: '18:31',
-  },
-  {
-    id: '3',
-    role: 'cos',
-    content: 'Project Alpha is tracking at 78% completion against your Q4 milestones. However, I\'ve detected a 23% budget overrun in the Operations room that may impact your timeline. The main bottleneck is the design review phase, which has been in progress for 12 days — 4 days beyond the estimated window.',
-    domains: ['projects', 'goals', 'finance'],
-    citations: [
-      { label: 'Q4 Goals Doc', icon: 'description' },
-      { label: 'Project Alpha Plan', icon: 'account_tree' },
-      { label: 'Budget Sheet', icon: 'payments' },
-    ],
-    timestamp: '18:31',
+    content: 'Ask me anything about your uploaded notes, projects, finances, goals, or connections.',
+    timestamp: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false }),
   },
 ];
 
@@ -55,14 +38,17 @@ export default function AskPage() {
   const [messages, setMessages] = useState<Message[]>(INITIAL_MESSAGES);
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
+  const [sessionId, setSessionId] = useState<string | undefined>(undefined);
+  const { stats } = useGraphStats();
 
   const handleSend = async () => {
-    if (!input.trim() || isTyping) return;
+    const prompt = input.trim();
+    if (!prompt || isTyping) return;
 
     const userMsg: Message = {
       id: Date.now().toString(),
       role: 'user',
-      content: input,
+      content: prompt,
       timestamp: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false }),
     };
 
@@ -83,20 +69,34 @@ export default function AskPage() {
 
     try {
       let fullContent = '';
-      await ApiClient.sendChatMessage(input, (chunk) => {
-        fullContent += chunk;
-        setMessages((prev) =>
-          prev.map((m) =>
-            m.id === cosResponseId ? { ...m, content: fullContent } : m
-          )
-        );
-      });
+      await ApiClient.sendChatMessage(
+        prompt,
+        (chunk) => {
+          fullContent += chunk;
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === cosResponseId ? { ...m, content: fullContent } : m
+            )
+          );
+        },
+        sessionId,
+        (meta) => {
+          if (meta.session_id) setSessionId(meta.session_id);
+          if (meta.citations?.length) {
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === cosResponseId ? { ...m, citations: meta.citations } : m
+              )
+            );
+          }
+        }
+      );
     } catch (err) {
       console.error('Chat error', err);
       setMessages((prev) =>
         prev.map((m) =>
           m.id === cosResponseId 
-            ? { ...m, content: 'Pardon me, Oracle. I encountered a synaptic fault. Please try again.' } 
+            ? { ...m, content: 'Pardon me, I encountered a synaptic fault. Please try again.' } 
             : m
         )
       );
@@ -118,7 +118,7 @@ export default function AskPage() {
           Ask<span className="text-primary">.</span>
         </h1>
         <p className="font-label text-xs text-on-surface-variant tracking-[0.1em] uppercase">
-          Powered by your 847 nodes
+          Powered by your {stats.nodes.toLocaleString()} nodes
         </p>
       </motion.div>
 

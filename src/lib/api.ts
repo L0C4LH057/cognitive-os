@@ -106,29 +106,44 @@ export class ApiClient {
     return this.request('/insights/feed');
   }
 
-  static pinInsight(id: string): Promise<void> {
+  static getWeeklyDigest(): Promise<{
+    headline: string;
+    summary: string;
+    new_nodes: number;
+    new_tunnels: number;
+    domains_active: string[];
+    total_nodes: number;
+    total_connections: number;
+    total_tunnels: number;
+    kappa: number;
+  }> {
+    return this.request('/insights/digest');
+  }
+
+  static pinInsight(id: string): Promise<{ pinned: boolean }> {
     return this.request(`/insights/${id}/pin`, { method: 'POST' });
   }
 
-  static dismissInsight(id: string): Promise<void> {
+  static dismissInsight(id: string): Promise<{ dismissed: boolean }> {
     return this.request(`/insights/${id}/dismiss`, { method: 'POST' });
   }
 
   // Graph
   static getGraph(domain?: string): Promise<GraphData> {
-    const query = domain ? `?domain=${domain}` : '';
+    const query = domain ? `?domain=${encodeURIComponent(domain)}` : '';
     return this.request(`/graph/full${query}`);
   }
 
-  static getGraphStats(): Promise<BrainStats> {
+  static getGraphStats(): Promise<BrainStats & { kappa?: number; dissipation?: number }> {
     return this.request('/graph/stats');
   }
 
-  // Conversation
+  // Conversation (proper SSE parser supporting event: meta / data: / event: done)
   static async sendChatMessage(
     message: string,
     onChunk: (chunk: string) => void,
-    sessionId?: string
+    sessionId?: string,
+    onMeta?: (meta: { session_id: string; citations: { id: string; label: string; icon: string }[] }) => void
   ): Promise<void> {
     const response = await fetch('/api/conversation/message', {
       method: 'POST',
@@ -141,16 +156,41 @@ export class ApiClient {
 
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
+    let buffer = '';
+    let currentEvent = 'message';
 
     while (true) {
       const { done, value } = await reader.read();
       if (done) break;
-      const chunk = decoder.decode(value);
-      // FastAPI SSE usually prefixed with data:
-      const lines = chunk.split('\n');
-      for (const line of lines) {
+      buffer += decoder.decode(value, { stream: true });
+
+      const lines = buffer.split('\n');
+      buffer = lines.pop() ?? '';
+
+      for (const rawLine of lines) {
+        const line = rawLine.replace(/\r$/, '');
+        if (line === '') {
+          currentEvent = 'message';
+          continue;
+        }
+        if (line.startsWith('event: ')) {
+          currentEvent = line.slice(7).trim();
+          continue;
+        }
         if (line.startsWith('data: ')) {
-          onChunk(line.slice(6));
+          const data = line.slice(6);
+          if (currentEvent === 'done' || data === '[DONE]') {
+            return;
+          }
+          if (currentEvent === 'meta') {
+            try {
+              onMeta?.(JSON.parse(data));
+            } catch {
+              // ignore malformed meta
+            }
+          } else {
+            onChunk(data);
+          }
         }
       }
     }
