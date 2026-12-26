@@ -11,6 +11,7 @@ A local-first, ultra-lean personal knowledge graph & cognitive operating system 
 [![MCP](https://img.shields.io/badge/MCP-JSON--RPC_2.0-7F77DD)](./cos-engine/src/api/mcp.rs)
 [![Memory](https://img.shields.io/badge/idle_RAM-~10_MB-1D9E75)](#performance)
 [![Tests](https://img.shields.io/badge/tests-7%2F7_passing-brightgreen)](#testing)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
 [Quick Start](#-quick-start) · [Philosophy](#-philosophy) · [Architecture](#-architecture) · [API & MCP](#-api--mcp-reference) · [Contributing](#-contributing)
 
@@ -211,3 +212,9 @@ Contributions of all sizes are welcome! Whether it's a new document parser, bett
 5. **Open a Pull Request** describing what you built and why
 
 Found a bug or have an idea? [Open an issue](https://github.com/L0C4LH057/cognitive-os/issues) — and if Cognitive OS resonates with you, **give it a ⭐ on GitHub** to help others discover it!
+
+---
+
+## 📄 License
+
+Licensed under the [MIT License](./LICENSE).
