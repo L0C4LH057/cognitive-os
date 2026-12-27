@@ -168,12 +168,33 @@ OLLAMA_MODEL=llama3.2
 | **Metabolism** | `POST /api/metabolism/run/:pass` | Run `lint`, `decay`, `resurface`, `horizon`, or `red_team` |
 | **MCP** | `POST /api/mcp` | JSON-RPC 2.0 (`initialize`, `tools/list`, `tools/call`) |
 
-### Connecting via MCP
-Point any MCP client at `http://127.0.0.1:8000/api/mcp` to expose:
-- `query_knowledge_graph` — Hybrid FTS5 + spreading-activation search
-- `get_domain_nodes` — Inspect any life domain wing
-- `find_connections` — Discover bridge nodes and tunnels between two concepts
-- `get_graph_stats` — Brain stats, coherence ($\kappa$), and AAAK snapshot
+### Connecting via MCP (Claude Code, Cursor, Antigravity & Codex)
+
+Give your AI coding agent persistent, temporal, local-first memory in **one command**:
+
+```bash
+# Preview configs for all 4 clients without modifying any files
+./cos-engine/target/release/cos-engine setup
+
+# Install into a specific client (creates a .bak backup & preserves existing servers)
+./cos-engine/target/release/cos-engine setup --client claude
+./cos-engine/target/release/cos-engine setup --client cursor
+./cos-engine/target/release/cos-engine setup --client antigravity
+./cos-engine/target/release/cos-engine setup --client codex
+
+# Or install into all 4 clients at once
+./cos-engine/target/release/cos-engine setup --all
+
+# Check your shared brain (~/.cognitive-os/data) and diagnose client configs
+./cos-engine/target/release/cos-engine status
+./cos-engine/target/release/cos-engine doctor
+```
+
+**Available MCP Tools (9):** `get_wakeup_context`, `query_knowledge_graph`, `remember_note`, `get_domain_nodes`, `get_node_neighborhood`, `find_connections`, `get_tunnels`, `get_insights`, and `run_metabolism`.
+
+**Available MCP Resources (4):** `cos://wakeup`, `cos://stats`, `cos://tunnels`, and `cos://insights`.
+
+You can also connect over HTTP JSON-RPC 2.0 at `POST http://127.0.0.1:8000/api/mcp`.
 
 ---
 
