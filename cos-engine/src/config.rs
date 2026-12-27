@@ -43,13 +43,29 @@ pub struct Config {
 }
 
 impl Config {
+    #[allow(dead_code)]
     pub fn from_env() -> Self {
+        Self::from_env_with_options(None, false)
+    }
+
+    pub fn from_env_with_options(data_dir_override: Option<PathBuf>, shared_default: bool) -> Self {
         let _ = dotenvy::dotenv();
 
-        let data_dir = PathBuf::from(env_or("DATA_DIR", "data"));
+        let data_dir = data_dir_override
+            .or_else(|| env::var("COS_DATA_DIR").ok().filter(|s| !s.is_empty()).map(PathBuf::from))
+            .or_else(|| env::var("DATA_DIR").ok().filter(|s| !s.is_empty()).map(PathBuf::from))
+            .unwrap_or_else(|| {
+                if shared_default {
+                    default_shared_data_dir()
+                } else {
+                    PathBuf::from("data")
+                }
+            });
         let db_path = env::var("DATABASE_PATH")
+            .ok()
+            .filter(|s| !s.is_empty())
             .map(PathBuf::from)
-            .unwrap_or_else(|_| data_dir.join("cos.db"));
+            .unwrap_or_else(|| data_dir.join("cos.db"));
         let uploads_dir = data_dir.join("uploads");
 
         let allowed_origins = env::var("ALLOWED_ORIGINS")
@@ -132,4 +148,16 @@ fn env_bool(key: &str, default: bool) -> bool {
         Some("0" | "false" | "no" | "off") => false,
         _ => default,
     }
+}
+
+pub fn user_home_dir() -> Option<PathBuf> {
+    env::var_os("HOME")
+        .or_else(|| env::var_os("USERPROFILE"))
+        .map(PathBuf::from)
+}
+
+pub fn default_shared_data_dir() -> PathBuf {
+    user_home_dir()
+        .map(|h| h.join(".cognitive-os").join("data"))
+        .unwrap_or_else(|| PathBuf::from("data"))
 }

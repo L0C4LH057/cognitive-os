@@ -255,5 +255,155 @@ async fn test_api_routes_smoke() {
     assert_eq!(resp.status(), StatusCode::OK);
     let body = resp.into_body().collect().await.unwrap().to_bytes();
     let val: serde_json::Value = serde_json::from_slice(&body).unwrap();
-    assert_eq!(val["result"]["tools"].as_array().unwrap().len(), 4);
+    assert_eq!(val["result"]["tools"].as_array().unwrap().len(), 9);
+}
+
+#[test]
+fn test_cli_parsing_and_setup_safety_default() {
+    use crate::cli::{parse_args, ClientTarget, Command, SetupScope};
+
+    assert_eq!(
+        parse_args(Vec::<String>::new()).unwrap(),
+        Command::Serve {
+            data_dir: None,
+            port: None
+        }
+    );
+    assert_eq!(
+        parse_args(vec!["mcp".into()]).unwrap(),
+        Command::Mcp { data_dir: None }
+    );
+    assert_eq!(
+        parse_args(vec!["--mcp".into()]).unwrap(),
+        Command::Mcp { data_dir: None }
+    );
+
+    // No --client/--all defaults to safe dry_run preview
+    assert_eq!(
+        parse_args(vec!["setup".into()]).unwrap(),
+        Command::Setup {
+            clients: ClientTarget::all(),
+            scope: SetupScope::User,
+            dry_run: true,
+            data_dir: None,
+        }
+    );
+
+    assert_eq!(
+        parse_args(vec![
+            "setup".into(),
+            "--client".into(),
+            "cursor".into(),
+            "--scope".into(),
+            "project".into(),
+        ])
+        .unwrap(),
+        Command::Setup {
+            clients: vec![ClientTarget::Cursor],
+            scope: SetupScope::Project,
+            dry_run: false,
+            data_dir: None,
+        }
+    );
+}
+
+#[test]
+fn test_setup_mergers_preserve_existing_config() {
+    use crate::setup::{merge_codex_toml, merge_mcp_json};
+
+    // JSON merge keeps sibling MCP servers intact
+    let existing_json = r#"{"mcpServers":{"other":{"command":"echo"}}}"#;
+    let merged = merge_mcp_json(existing_json, "/bin/cos-engine", "/home/u/.cognitive-os/data").unwrap();
+    let parsed: serde_json::Value = serde_json::from_str(&merged).unwrap();
+    assert_eq!(parsed["mcpServers"]["other"]["command"], "echo");
+    assert_eq!(parsed["mcpServers"]["cognitive-os"]["args"][0], "mcp");
+    assert_eq!(
+        parsed["mcpServers"]["cognitive-os"]["env"]["COS_DATA_DIR"],
+        "/home/u/.cognitive-os/data"
+    );
+
+    // TOML merge is idempotent and preserves other sections
+    let existing_toml = "model = \"o3\"\n\n[mcp_servers.other]\ncommand = \"node\"\n";
+    let once = merge_codex_toml(existing_toml, "/bin/cos-engine", "/data");
+    let twice = merge_codex_toml(&once, "/new/cos-engine", "/new-data");
+    assert!(twice.contains("model = \"o3\""));
+    assert!(twice.contains("[mcp_servers.other]"));
+    assert_eq!(twice.matches("[mcp_servers.cognitive-os]").count(), 1);
+    assert!(twice.contains("/new/cos-engine"));
+}
+
+#[tokio::test]
+async fn test_mcp_core_protocol_and_remember_recall_roundtrip() {
+    use crate::mcp::handle_json_rpc;
+
+    let (_dir, state) = make_test_state();
+    let uid = state.config.dev_user_id.clone();
+
+    // 1. Notifications MUST return None (no stdout output)
+    let notif = serde_json::json!({ "jsonrpc": "2.0", "method": "notifications/initialized" });
+    assert!(handle_json_rpc(state.clone(), &uid, &notif).await.is_none());
+
+    // 2. Initialize negotiates protocolVersion & advertises tools + resources
+    let init = serde_json::json!({
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": { "protocolVersion": "2025-03-26" }
+    });
+    let init_resp = handle_json_rpc(state.clone(), &uid, &init).await.unwrap();
+    assert_eq!(init_resp["result"]["protocolVersion"], "2025-03-26");
+    assert!(init_resp["result"]["capabilities"]["tools"].is_object());
+    assert!(init_resp["result"]["capabilities"]["resources"].is_object());
+
+    // 3. ping
+    let ping = serde_json::json!({ "jsonrpc": "2.0", "id": 2, "method": "ping" });
+    assert!(handle_json_rpc(state.clone(), &uid, &ping).await.unwrap()["result"].is_object());
+
+    // 4. remember_note -> query_knowledge_graph round-trip
+    let remember = serde_json::json!({
+        "jsonrpc": "2.0",
+        "id": 3,
+        "method": "tools/call",
+        "params": {
+            "name": "remember_note",
+            "arguments": {
+                "title": "q4_revenue",
+                "text": "Monthly revenue: ₦750,000. Client: Acme Labs. Deadline: December 2026."
+            }
+        }
+    });
+    let rem_resp = handle_json_rpc(state.clone(), &uid, &remember).await.unwrap();
+    let rem_text = rem_resp["result"]["content"][0]["text"].as_str().unwrap();
+    let rem_json: serde_json::Value = serde_json::from_str(rem_text).unwrap();
+    assert!(rem_json["nodes_created"].as_u64().unwrap() > 0);
+
+    let query = serde_json::json!({
+        "jsonrpc": "2.0",
+        "id": 4,
+        "method": "tools/call",
+        "params": {
+            "name": "query_knowledge_graph",
+            "arguments": { "query": "Acme revenue" }
+        }
+    });
+    let q_resp = handle_json_rpc(state.clone(), &uid, &query).await.unwrap();
+    let q_text = q_resp["result"]["content"][0]["text"].as_str().unwrap();
+    assert!(q_text.contains("Acme") || q_text.contains("revenue"));
+
+    // 5. resources/list & resources/read
+    let rlist = serde_json::json!({ "jsonrpc": "2.0", "id": 5, "method": "resources/list" });
+    let rlist_resp = handle_json_rpc(state.clone(), &uid, &rlist).await.unwrap();
+    assert_eq!(rlist_resp["result"]["resources"].as_array().unwrap().len(), 4);
+
+    let rread = serde_json::json!({
+        "jsonrpc": "2.0",
+        "id": 6,
+        "method": "resources/read",
+        "params": { "uri": "cos://wakeup" }
+    });
+    let rread_resp = handle_json_rpc(state.clone(), &uid, &rread).await.unwrap();
+    assert!(rread_resp["result"]["contents"][0]["text"]
+        .as_str()
+        .unwrap()
+        .starts_with("BRAIN["));
 }

@@ -146,9 +146,9 @@ impl GraphEngine {
             .graph
             .node_weights()
             .filter(|n| n.user_id == user_id)
-            .filter(|n| domain.map_or(true, |d| n.domain == d))
-            .filter(|n| node_type.map_or(true, |t| n.node_type == t))
-            .filter(|n| born_before.map_or(true, |b| n.born_at.as_str() <= b))
+            .filter(|n| domain.is_none_or(|d| n.domain == d))
+            .filter(|n| node_type.is_none_or(|t| n.node_type == t))
+            .filter(|n| born_before.is_none_or(|b| n.born_at.as_str() <= b))
             .cloned()
             .collect();
         nodes.sort_by(|a, b| b.confidence.partial_cmp(&a.confidence).unwrap_or(std::cmp::Ordering::Equal));
@@ -176,10 +176,10 @@ impl GraphEngine {
                 }
             }
             let w = e.weight();
-            if edge_type.map_or(false, |t| w.edge_type != t) {
+            if edge_type.is_some_and(|t| w.edge_type != t) {
                 continue;
             }
-            if born_before.map_or(false, |b| w.valid_from.as_str() > b) {
+            if born_before.is_some_and(|b| w.valid_from.as_str() > b) {
                 continue;
             }
             edges.push(w.clone());
