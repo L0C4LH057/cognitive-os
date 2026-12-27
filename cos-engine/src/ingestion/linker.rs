@@ -47,7 +47,7 @@ pub fn resolve_entity_id(
     let mut best: Option<(&str, f64)> = None;
     for n in existing_nodes.iter().filter(|n| n.node_type == "room") {
         let score = jaro_winkler(&label_lower, &n.label.to_lowercase());
-        if score >= 0.89 && best.map_or(true, |(_, bs)| score > bs) {
+        if score >= 0.89 && best.is_none_or(|(_, bs)| score > bs) {
             best = Some((n.id.as_str(), score));
         }
     }

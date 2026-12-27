@@ -32,7 +32,7 @@
 - [ ] Run `npm install && npm run build` and verify zero TypeScript/build errors
 
 ### 5. Open-Source Polish & Release Engineering
-- [ ] Add GitHub Actions CI (`cargo test`, `cargo clippy`, `npm run build`)
-- [ ] Add release workflow building prebuilt Linux/macOS/Windows binaries
+- [x] Add GitHub Actions CI (`cargo test`, `cargo clippy`, `npm run build`)
+- [x] Add release workflow building prebuilt Linux/macOS/Windows binaries
 - [ ] Remove legacy clutter (`cos-backend.tar.gz`, `new_uvicorn.log`, and eventually archive `cos-backend/`)
 - [ ] Add short demo GIF / screenshots to `README.md`

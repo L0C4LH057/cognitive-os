@@ -43,6 +43,7 @@ pub struct Config {
 }
 
 impl Config {
+    #[allow(dead_code)]
     pub fn from_env() -> Self {
         Self::from_env_with_options(None, false)
     }

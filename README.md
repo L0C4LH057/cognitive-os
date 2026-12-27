@@ -10,7 +10,8 @@ A local-first, ultra-lean personal knowledge graph & cognitive operating system 
 [![Storage](https://img.shields.io/badge/storage-SQLite_WAL_+_FTS5-003B57?logo=sqlite)](./cos-engine/src/db)
 [![MCP](https://img.shields.io/badge/MCP-JSON--RPC_2.0-7F77DD)](./cos-engine/src/api/mcp.rs)
 [![Memory](https://img.shields.io/badge/idle_RAM-~10_MB-1D9E75)](#performance)
-[![Tests](https://img.shields.io/badge/tests-7%2F7_passing-brightgreen)](#testing)
+[![Tests](https://img.shields.io/badge/tests-10%2F10_passing-brightgreen)](#testing)
+[![CI](https://github.com/L0C4LH057/cognitive-os/actions/workflows/ci.yml/badge.svg)](https://github.com/L0C4LH057/cognitive-os/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
 [Quick Start](#-quick-start) · [Philosophy](#-philosophy) · [Architecture](#-architecture) · [API & MCP](#-api--mcp-reference) · [Contributing](#-contributing)
