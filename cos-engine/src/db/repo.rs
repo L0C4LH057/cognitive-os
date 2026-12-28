@@ -462,6 +462,46 @@ pub fn update_fact_confidence(
     })
 }
 
+/// Reinforce an exact existing active fact (NOOP path): refresh last_verified & boost confidence.
+pub fn reinforce_fact(db: &Database, fact_id: &str, new_confidence: f64, now: &str) -> AppResult<()> {
+    db.with_conn(|conn| {
+        conn.execute(
+            "UPDATE extracted_facts SET confidence = MAX(confidence, ?2), last_verified = ?3, is_stale = 0, valid_until = NULL WHERE id = ?1",
+            params![fact_id, new_confidence, now],
+        )?;
+        Ok(())
+    })
+}
+
+/// Close a superseded fact's validity window without deleting history (bi-temporal invalidation).
+pub fn invalidate_fact(db: &Database, fact_id: &str, valid_until: &str) -> AppResult<()> {
+    db.with_conn(|conn| {
+        conn.execute(
+            "UPDATE extracted_facts SET valid_until = ?2, is_stale = 1 WHERE id = ?1",
+            params![fact_id, valid_until],
+        )?;
+        Ok(())
+    })
+}
+
+/// Close a superseded edge's validity window in SQLite while preserving full history.
+pub fn invalidate_edge(
+    db: &Database,
+    user_id: &str,
+    source_id: &str,
+    target_id: &str,
+    relation: &str,
+    valid_until: &str,
+) -> AppResult<()> {
+    db.with_conn(|conn| {
+        conn.execute(
+            "UPDATE graph_edges SET valid_until = ?5 WHERE user_id = ?1 AND source_id = ?2 AND target_id = ?3 AND relation = ?4 AND valid_until IS NULL",
+            params![user_id, source_id, target_id, relation, valid_until],
+        )?;
+        Ok(())
+    })
+}
+
 pub fn update_node_confidence(db: &Database, node_id: &str, new_confidence: f64) -> AppResult<()> {
     let now = now_iso();
     db.with_conn(|conn| {

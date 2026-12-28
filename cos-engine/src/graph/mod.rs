@@ -49,7 +49,7 @@ impl GraphStore {
             let existing = &mut self.graph[eid];
             existing.weight = (existing.weight + edge.weight) / 2.0;
             existing.co_occur += 1;
-            existing.valid_until = None;
+            existing.valid_until = edge.valid_until;
             existing.ingested_at = edge.ingested_at;
         } else {
             self.graph.add_edge(src_idx, tgt_idx, edge);
@@ -97,6 +97,30 @@ impl GraphEngine {
         repo::upsert_edge(&self.db, user_id, edge)?;
         let mut store = self.store.write().expect("graph write lock poisoned");
         store.upsert_edge_mem(user_id, edge.clone());
+        Ok(())
+    }
+
+    /// Close a superseded edge's validity window in both SQLite and in-memory petgraph.
+    pub fn invalidate_edge(
+        &self,
+        user_id: &str,
+        source_id: &str,
+        target_id: &str,
+        relation: &str,
+        valid_until: &str,
+    ) -> AppResult<()> {
+        repo::invalidate_edge(&self.db, user_id, source_id, target_id, relation, valid_until)?;
+        let mut store = self.store.write().expect("graph write lock poisoned");
+        if let (Some(&src_idx), Some(&tgt_idx)) = (store.node_index.get(source_id), store.node_index.get(target_id)) {
+            if let Some(eid) = store
+                .graph
+                .edges_connecting(src_idx, tgt_idx)
+                .find(|e| e.weight().relation == relation)
+                .map(|e| e.id())
+            {
+                store.graph[eid].valid_until = Some(valid_until.to_string());
+            }
+        }
         Ok(())
     }
 

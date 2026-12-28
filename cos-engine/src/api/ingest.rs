@@ -166,6 +166,8 @@ pub async fn ingest_text(
         "status": "done",
         "domain": summary.domain,
         "fact_count": summary.facts_extracted,
+        "facts_updated": summary.facts_updated,
+        "facts_reinforced": summary.facts_reinforced,
         "node_count": summary.nodes_created,
         "edge_count": summary.edges_created,
         "tunnel_count": summary.tunnels_discovered,

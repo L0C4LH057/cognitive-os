@@ -221,6 +221,8 @@ pub async fn call_tool(
                 "file_id": summary.file_id,
                 "domain": summary.domain,
                 "facts_extracted": summary.facts_extracted,
+                "facts_updated": summary.facts_updated,
+                "facts_reinforced": summary.facts_reinforced,
                 "nodes_created": summary.nodes_created,
                 "edges_created": summary.edges_created,
                 "tunnels_discovered": summary.tunnels_discovered,

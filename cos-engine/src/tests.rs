@@ -407,3 +407,69 @@ async fn test_mcp_core_protocol_and_remember_recall_roundtrip() {
         .unwrap()
         .starts_with("BRAIN["));
 }
+
+#[tokio::test]
+async fn test_bitemporal_fact_reconciliation_add_noop_update() {
+    let (_dir, state) = make_test_state();
+    let uid = state.config.dev_user_id.clone();
+
+    let write_and_ingest = |name: &'static str, id: &'static str, text: &'static str| {
+        let state = state.clone();
+        let uid = uid.clone();
+        async move {
+            let path = state.config.uploads_dir.join(name);
+            std::fs::write(&path, text).unwrap();
+            repo::create_source_file(
+                &state.db, id, &uid, name, name, "txt", "text/plain", text.len() as i64, name,
+            )
+            .unwrap();
+            ingestion::run_pipeline(state, uid, id.into(), path, name.into())
+                .await
+                .unwrap()
+        }
+    };
+
+    // 1. ADD initial revenue fact
+    let s1 = write_and_ingest(
+        "rev_oct.txt",
+        "rev-1",
+        "Monthly revenue: ₦450,000. Expenses: ₦55,000.",
+    )
+    .await;
+    assert!(s1.facts_extracted >= 1);
+    assert_eq!(s1.facts_updated, 0);
+
+    // 2. NOOP reinforce when exact same fact arrives again
+    let s2 = write_and_ingest(
+        "rev_oct_dup.txt",
+        "rev-2",
+        "Monthly revenue: ₦450,000. Expenses: ₦55,000.",
+    )
+    .await;
+    assert!(s2.facts_reinforced >= 1, "exact repeat should reinforce via NOOP");
+    assert_eq!(s2.facts_updated, 0);
+
+    // 3. UPDATE supersedes old singular fact & closes valid_until + emits evolution insight
+    let s3 = write_and_ingest(
+        "rev_nov.txt",
+        "rev-3",
+        "Monthly revenue: ₦750,000. Expenses: ₦60,000.",
+    )
+    .await;
+    assert!(s3.facts_updated >= 1, "changed singular fact should invalidate old value");
+
+    let active = repo::list_active_facts(&state.db, &uid).unwrap();
+    let rev_active: Vec<_> = active
+        .iter()
+        .filter(|f| f.head_entity.to_lowercase().contains("revenue") && f.relation == "HAS_VALUE")
+        .collect();
+    assert_eq!(rev_active.len(), 1, "only one active revenue fact should remain: {rev_active:?}");
+    assert_eq!(rev_active[0].tail_entity, "₦750,000");
+
+    // Verify evolution insight was persisted
+    let insights = repo::list_insights(&state.db, &uid, None, Some("evolution"), 20, 0).unwrap();
+    assert!(
+        insights.iter().any(|i| i.body.contains("450,000") && i.body.contains("750,000")),
+        "evolution insight should describe the bi-temporal update"
+    );
+}
