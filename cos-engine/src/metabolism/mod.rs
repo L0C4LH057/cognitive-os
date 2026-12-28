@@ -43,18 +43,10 @@ pub async fn run_pass(state: &AppState, user_id: &str, pass_type: &str) -> Resul
 /// Lint: detect contradictory facts on functional/singular relations (same head+relation, different tails)
 /// and invalidate weaker ones. Skips many-to-many relations like RELATED_TO or WORKS_WITH.
 fn lint_pass(state: &AppState, user_id: &str) -> (usize, usize, usize, usize, serde_json::Value) {
-    let singular_rels = [
-        "HAS_VALUE",
-        "HAS_STATUS",
-        "HAS_DEADLINE",
-        "TARGETS_REVENUE",
-        "ACCOUNT_BALANCE",
-        "HAS_AMOUNT",
-    ];
     let facts = repo::list_active_facts(&state.db, user_id).unwrap_or_default();
     let mut groups: HashMap<String, Vec<_>> = HashMap::new();
     for f in &facts {
-        if !singular_rels.contains(&f.relation.as_str()) {
+        if !crate::ingestion::reconcile::is_singular_relation(&f.relation) {
             continue;
         }
         let key = format!("{}|{}", f.head_entity.to_lowercase(), f.relation);

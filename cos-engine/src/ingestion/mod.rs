@@ -2,6 +2,7 @@ pub mod classifier;
 pub mod extractor;
 pub mod linker;
 pub mod parser;
+pub mod reconcile;
 
 use std::collections::HashSet;
 use std::path::Path;
@@ -17,6 +18,8 @@ pub struct IngestSummary {
     pub file_id: String,
     pub domain: String,
     pub facts_extracted: usize,
+    pub facts_updated: usize,
+    pub facts_reinforced: usize,
     pub nodes_created: usize,
     pub edges_created: usize,
     pub tunnels_discovered: usize,
@@ -76,8 +79,12 @@ pub async fn run_pipeline(
     let existing_nodes = state.graph.get_nodes(&user_id, None, None, None);
 
     let now = repo::now_iso();
+    let mut active_facts = repo::list_active_facts(&state.db, &user_id).unwrap_or_default();
+    let mut superseded_events: Vec<reconcile::SupersededEvent> = Vec::new();
     let mut touched_node_ids = HashSet::new();
     let mut facts_written = 0usize;
+    let mut facts_updated = 0usize;
+    let mut facts_reinforced = 0usize;
     let mut edges_written = 0usize;
 
     let wing_id = format!("{user_id}:{domain}");
@@ -86,29 +93,63 @@ pub async fn run_pipeline(
         let head_id = linker::resolve_entity_id(&user_id, &rf.head, &domain, &existing_nodes);
         let tail_id = linker::resolve_entity_id(&user_id, &rf.tail, &domain, &existing_nodes);
 
-        let fact = ExtractedFact {
-            id: Uuid::new_v4().to_string(),
-            user_id: user_id.clone(),
-            source_file_id: Some(file_id.clone()),
-            head_entity: rf.head.clone(),
-            head_node_id: Some(head_id.clone()),
-            relation: rf.relation.clone(),
-            tail_entity: rf.tail.clone(),
-            tail_node_id: Some(tail_id.clone()),
-            domain: domain.clone(),
-            confidence: rf.confidence,
-            valid_from: now.clone(),
-            valid_until: None,
-            is_atemporal: !rf.is_temporal,
-            last_verified: now.clone(),
-            decay_rate: state.config.confidence_decay_rate,
-            is_stale: false,
-            source_text: rf.source_text.clone(),
-            extraction_method: rf.method.clone(),
-            created_at: now.clone(),
+        // Atomic bi-temporal reconciliation: ADD / NOOP (reinforce) / UPDATE (invalidate old)
+        let action = reconcile::decide(
+            &active_facts,
+            &rf.head,
+            &rf.relation,
+            &rf.tail,
+            rf.confidence,
+            &domain,
+        );
+
+        let should_insert_fact = match action {
+            reconcile::ReconcileAction::Noop {
+                existing_fact_id,
+                new_confidence,
+            } => {
+                let _ = repo::reinforce_fact(&state.db, &existing_fact_id, new_confidence, &now);
+                facts_reinforced += 1;
+                false
+            }
+            reconcile::ReconcileAction::Update { invalidated } => {
+                reconcile::apply_invalidation(&state.db, &state.graph, &user_id, &invalidated, &now);
+                let invalid_ids: HashSet<&str> =
+                    invalidated.iter().map(|e| e.fact_id.as_str()).collect();
+                active_facts.retain(|f| !invalid_ids.contains(f.id.as_str()));
+                facts_updated += invalidated.len();
+                superseded_events.extend(invalidated);
+                true
+            }
+            reconcile::ReconcileAction::Add => true,
         };
-        if repo::insert_fact(&state.db, &fact).is_ok() {
-            facts_written += 1;
+
+        if should_insert_fact {
+            let fact = ExtractedFact {
+                id: Uuid::new_v4().to_string(),
+                user_id: user_id.clone(),
+                source_file_id: Some(file_id.clone()),
+                head_entity: rf.head.clone(),
+                head_node_id: Some(head_id.clone()),
+                relation: rf.relation.clone(),
+                tail_entity: rf.tail.clone(),
+                tail_node_id: Some(tail_id.clone()),
+                domain: domain.clone(),
+                confidence: rf.confidence,
+                valid_from: now.clone(),
+                valid_until: None,
+                is_atemporal: !rf.is_temporal,
+                last_verified: now.clone(),
+                decay_rate: state.config.confidence_decay_rate,
+                is_stale: false,
+                source_text: rf.source_text.clone(),
+                extraction_method: rf.method.clone(),
+                created_at: now.clone(),
+            };
+            if repo::insert_fact(&state.db, &fact).is_ok() {
+                facts_written += 1;
+                active_facts.push(fact);
+            }
         }
 
         let head_node = GraphNode {
@@ -249,22 +290,54 @@ pub async fn run_pipeline(
         tunnels_written as i64,
     );
 
-    // 7. Generate AND PERSIST insights (fixes the Python bug where insights were discarded!)
+    // 7. Generate AND PERSIST insights (including real bi-temporal Evolution insights!)
+    let mut evolution_insights = 0usize;
+    for ev in superseded_events.iter().take(5) {
+        let title = format!("Updated: {} ({})", ev.head, ev.relation);
+        let body = format!(
+            "\"{}\" changed from \"{}\" to \"{}\". Previous record was archived with valid_until set so history stays intact.",
+            ev.head, ev.old_tail, ev.new_tail
+        );
+        let mut nids = Vec::new();
+        if let Some(ref h) = ev.head_node_id {
+            nids.push(h.clone());
+        }
+        if repo::insert_insight(
+            &state.db,
+            &user_id,
+            "evolution",
+            &title,
+            &body,
+            Some(&ev.domain),
+            None,
+            &nids,
+            std::slice::from_ref(&file_id),
+            0.88,
+        )
+        .is_ok()
+        {
+            evolution_insights += 1;
+        }
+    }
+
     let node_list: Vec<String> = touched_node_ids.iter().cloned().collect();
-    let insights_created = insights::generate_and_persist_insights(
-        &state,
-        &user_id,
-        &node_list,
-        &domain,
-        &file_id,
-        &tunnels,
-    )
-    .await;
+    let insights_created = evolution_insights
+        + insights::generate_and_persist_insights(
+            &state,
+            &user_id,
+            &node_list,
+            &domain,
+            &file_id,
+            &tunnels,
+        )
+        .await;
 
     Ok(IngestSummary {
         file_id,
         domain,
         facts_extracted: facts_written,
+        facts_updated,
+        facts_reinforced,
         nodes_created: touched_node_ids.len(),
         edges_created: edges_written,
         tunnels_discovered: tunnels_written,

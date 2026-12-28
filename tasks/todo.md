@@ -20,8 +20,8 @@
 - [ ] Add feature-gated tests & benchmarks
 
 ### 3. Fact Extraction & Bi-Temporal Reconciliation
-- [ ] Implement atomic reconciliation (`ADD / UPDATE / INVALIDATE / NOOP`) during ingestion
-- [ ] Auto-close `valid_until` on superseded singular facts/edges before writing new values
+- [x] Implement atomic reconciliation (`ADD / UPDATE / INVALIDATE / NOOP`) during ingestion
+- [x] Auto-close `valid_until` on superseded singular facts/edges before writing new values
 - [ ] Optional local zero-shot NER (`--features gliner`) via ONNX
 - [ ] Optional audio/image OCR ingestion behind clean parser trait
 
